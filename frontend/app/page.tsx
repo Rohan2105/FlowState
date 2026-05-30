@@ -46,7 +46,7 @@ export default function Home() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ repoName: result.appName || "base44-app", schema: result }),
+        body: JSON.stringify({ repoName: result.appName || "flowstate-app", schema: result }),
       });
       const data = await response.json();
       if (data.url) {
@@ -63,13 +63,9 @@ export default function Home() {
 
   return (
     <main className="flex-1 relative">
-      <section className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden min-h-screen flex items-center justify-center">
+      <section className="relative pt-20 pb-32 lg:pt-32 lg:pb-48 overflow-hidden min-h-[90vh] flex items-center justify-center">
         <div className="relative z-10 max-w-5xl mx-auto px-6 text-center w-full">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-white/80 mb-8 backdrop-blur-sm">
-            <Sparkles className="w-4 h-4 text-blue-400" />
-            <span className="text-sm font-medium">Introducing Base44 - The AI App Generator</span>
-          </div>
-          
+
           <h1 className="text-6xl lg:text-8xl font-bold tracking-tighter text-white mb-8 leading-[1.1]">
             Build apps <br/> <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-pink-400 to-orange-400">at the speed of thought</span>
           </h1>
