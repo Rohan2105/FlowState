@@ -1,0 +1,121 @@
+[
+  {
+    "trigger": "componentEvent:btn0_click",
+    "actions": [
+      "appendDigit('0')",
+      "updateDisplay"
+    ]
+  },
+  {
+    "trigger": "componentEvent:btn1_click",
+    "actions": [
+      "appendDigit('1')",
+      "updateDisplay"
+    ]
+  },
+  {
+    "trigger": "componentEvent:btn2_click",
+    "actions": [
+      "appendDigit('2')",
+      "updateDisplay"
+    ]
+  },
+  {
+    "trigger": "componentEvent:btn3_click",
+    "actions": [
+      "appendDigit('3')",
+      "updateDisplay"
+    ]
+  },
+  {
+    "trigger": "componentEvent:btn4_click",
+    "actions": [
+      "appendDigit('4')",
+      "updateDisplay"
+    ]
+  },
+  {
+    "trigger": "componentEvent:btn5_click",
+    "actions": [
+      "appendDigit('5')",
+      "updateDisplay"
+    ]
+  },
+  {
+    "trigger": "componentEvent:btn6_click",
+    "actions": [
+      "appendDigit('6')",
+      "updateDisplay"
+    ]
+  },
+  {
+    "trigger": "componentEvent:btn7_click",
+    "actions": [
+      "appendDigit('7')",
+      "updateDisplay"
+    ]
+  },
+  {
+    "trigger": "componentEvent:btn8_click",
+    "actions": [
+      "appendDigit('8')",
+      "updateDisplay"
+    ]
+  },
+  {
+    "trigger": "componentEvent:btn9_click",
+    "actions": [
+      "appendDigit('9')",
+      "updateDisplay"
+    ]
+  },
+  {
+    "trigger": "componentEvent:btnDecimal_click",
+    "actions": [
+      "appendDecimal()",
+      "updateDisplay"
+    ]
+  },
+  {
+    "trigger": "componentEvent:btnPlus_click",
+    "actions": [
+      "setOperator('+')",
+      "updateDisplay"
+    ]
+  },
+  {
+    "trigger": "componentEvent:btnSubtract_click",
+    "actions": [
+      "setOperator('-')",
+      "updateDisplay"
+    ]
+  },
+  {
+    "trigger": "componentEvent:btnMultiply_click",
+    "actions": [
+      "setOperator('*')",
+      "updateDisplay"
+    ]
+  },
+  {
+    "trigger": "componentEvent:btnDivide_click",
+    "actions": [
+      "setOperator('/')",
+      "updateDisplay"
+    ]
+  },
+  {
+    "trigger": "componentEvent:btnEquals_click",
+    "actions": [
+      "calculateResult()",
+      "updateDisplay"
+    ]
+  },
+  {
+    "trigger": "componentEvent:btnClear_click",
+    "actions": [
+      "clearCalculator()",
+      "updateDisplay"
+    ]
+  }
+]

@@ -1,22 +1,22 @@
 import { Injectable, Logger, HttpException, HttpStatus, Inject } from '@nestjs/common';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import type { Cache } from 'cache-manager';
-import OpenAI from 'openai';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 import { MetadataService } from '../metadata/metadata.service';
 
 @Injectable()
 export class AiService {
-  private openai: OpenAI | null = null;
+  private genAI: GoogleGenerativeAI | null = null;
   private readonly logger = new Logger(AiService.name);
 
   constructor(
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
     private readonly metadataService: MetadataService
   ) {
-    if (process.env.OPENAI_API_KEY) {
-      this.openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    if (process.env.GEMINI_API_KEY) {
+      this.genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
     } else {
-      this.logger.warn('OPENAI_API_KEY is not set. AI generation will use a fallback mock.');
+      this.logger.warn('GEMINI_API_KEY is not set. AI generation will use a fallback mock.');
     }
   }
 
@@ -39,23 +39,28 @@ The JSON must define:
 Return ONLY valid JSON using this exact structure.`;
 
     let rawPayload: any;
-    if (!this.openai) {
+    if (!this.genAI) {
       this.logger.log(`Using mock generation for: ${prompt}`);
       rawPayload = this.getMockSchema();
     } else {
       try {
-        const response = await this.openai.chat.completions.create({
-          model: 'gpt-4o-mini',
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: prompt },
-          ],
-          response_format: { type: 'json_object' },
+        const model = this.genAI.getGenerativeModel({ 
+          model: 'gemini-2.5-flash'
         });
-        const content = response.choices[0].message.content;
+        
+        const combinedPrompt = `${systemPrompt}\n\nUser Request: ${prompt}`;
+        
+        const response = await model.generateContent({
+          contents: [{ role: 'user', parts: [{ text: combinedPrompt }] }]
+        });
+        
+        let content = response.response.text();
+        // Remove potential markdown code blocks if the model outputs them
+        content = content.replace(/```json/g, '').replace(/```/g, '').trim();
+        
         rawPayload = JSON.parse(content || '{}');
       } catch (error) {
-        this.logger.error('Failed to generate schema via OpenAI', error);
+        this.logger.error('Failed to generate schema via Gemini', error);
         throw new HttpException('AI Generation Failed', HttpStatus.INTERNAL_SERVER_ERROR);
       }
     }

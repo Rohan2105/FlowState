@@ -159,20 +159,22 @@ export default function BuilderPage() {
             <h2 className="text-xl font-semibold mb-4">Automations</h2>
             {metadata?.workflows?.length ? (
               <div className="space-y-4">
-                {metadata.workflows.map((wf: any) => (
-                  <div key={wf.id} className="p-4 bg-white/5 rounded-xl border border-white/10 flex flex-col gap-4">
-                    <div className="font-bold text-lg">{wf.name}</div>
+                {metadata.workflows.map((wf: any, idx: number) => (
+                  <div key={wf.id || idx} className="p-4 bg-white/5 rounded-xl border border-white/10 flex flex-col gap-4">
+                    <div className="font-bold text-lg">{wf.name || `Workflow ${idx + 1}`}</div>
                     <div className="flex items-center gap-4 text-sm">
                       <div className="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300">
-                        Trigger: {wf.trigger.type} on {wf.trigger.model}
+                        Trigger: {typeof wf.trigger === 'string' ? wf.trigger : `${wf.trigger?.type || 'Unknown'} on ${wf.trigger?.model || 'System'}`}
                       </div>
                       <div>→</div>
-                      <div className="flex gap-2">
-                        {wf.actions.map((act: any, i: number) => (
+                      <div className="flex gap-2 flex-wrap">
+                        {Array.isArray(wf.actions) ? wf.actions.map((act: any, i: number) => (
                           <div key={i} className="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300">
-                            Action: {act.type}
+                            Action: {typeof act === 'string' ? act : act?.type || 'Unknown'}
                           </div>
-                        ))}
+                        )) : (
+                          <div className="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300">Action: {wf.actions}</div>
+                        )}
                       </div>
                     </div>
                   </div>
