@@ -1,0 +1,193 @@
+{
+  "appName": "GeneratedApp",
+  "frontend": {
+    "pages": {
+      "inventoryitems": {
+        "id": "page-inventoryitem-list",
+        "title": "InventoryItem Dashboard",
+        "route": "/inventoryitems",
+        "components": [
+          {
+            "id": "comp-inventoryitem-table",
+            "type": "table",
+            "props": {
+              "model": "InventoryItem",
+              "columns": [
+                "name",
+                "quantity",
+                "sku"
+              ],
+              "actions": [
+                "edit",
+                "delete"
+              ]
+            }
+          }
+        ]
+      },
+      "inventoryitem-new": {
+        "id": "page-inventoryitem-new",
+        "title": "Create InventoryItem",
+        "route": "/inventoryitems/new",
+        "components": [
+          {
+            "id": "comp-inventoryitem-create-form",
+            "type": "form",
+            "props": {
+              "model": "InventoryItem",
+              "mode": "create",
+              "fields": [
+                {
+                  "name": "name",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "quantity",
+                  "type": "int",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "sku",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": true
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "inventoryitem-edit": {
+        "id": "page-inventoryitem-edit",
+        "title": "Edit InventoryItem",
+        "route": "/inventoryitems/:id/edit",
+        "components": [
+          {
+            "id": "comp-inventoryitem-edit-form",
+            "type": "form",
+            "props": {
+              "model": "InventoryItem",
+              "mode": "edit",
+              "fields": [
+                {
+                  "name": "name",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "quantity",
+                  "type": "int",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "sku",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": true
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "navigation": [
+      {
+        "label": "InventoryItem Dashboard",
+        "route": "/inventoryitems"
+      }
+    ]
+  },
+  "backend": {
+    "models": [
+      {
+        "name": "InventoryItem",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "quantity",
+            "type": "int",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "sku",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": true
+          }
+        ]
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "wf-inventoryitem-create",
+      "name": "InventoryItem Created",
+      "trigger": {
+        "type": "create",
+        "model": "InventoryItem"
+      },
+      "actions": [
+        {
+          "id": "act-0.2783346842111185",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Store Record"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-inventoryitem-update",
+      "name": "InventoryItem Updated",
+      "trigger": {
+        "type": "update",
+        "model": "InventoryItem"
+      },
+      "actions": [
+        {
+          "id": "act-0.9839499643364713",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Log Activity"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-inventoryitem-delete",
+      "name": "InventoryItem Deleted",
+      "trigger": {
+        "type": "delete",
+        "model": "InventoryItem"
+      },
+      "actions": [
+        {
+          "id": "act-0.8885071723811879",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Audit Log"
+          }
+        }
+      ]
+    }
+  ],
+  "generated": {
+    "prisma": "// Auto-generated Prisma Schema for GeneratedApp\n\ngenerator client {\n  provider = \"prisma-client-js\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel InventoryItem {\n  id String @id @default(uuid())\n  name String\n  quantity Int\n  sku String @unique\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n}",
+    "swagger": "# API Documentation for GeneratedApp\n\nBase URL: `/api/dynamic/:projectId`\n\n## InventoryItem Endpoints\n\n### `GET /inventoryitem`\nReturns all InventoryItem records.\n\n**Response (200 OK):**\n```json\n[\n  {\n    \"name\": \"name_value\",\n    \"quantity\": 0,\n    \"sku\": \"sku_value\"\n  }\n]\n```\n\n### `POST /inventoryitem`\nCreates a new InventoryItem record.\n\n**Request Body:**\n```json\n{\n  \"name\": \"name_value\",\n  \"quantity\": 0,\n  \"sku\": \"sku_value\"\n}\n```\n\n**Response (201 Created):**\n```json\n{\n  \"name\": \"name_value\",\n  \"quantity\": 0,\n  \"sku\": \"sku_value\"\n}\n```\n\n### `PUT /inventoryitem/:id`\nUpdates an existing InventoryItem record.\n\n**Request Body:**\n```json\n{\n  \"name\": \"name_value\",\n  \"quantity\": 0,\n  \"sku\": \"sku_value\"\n}\n```\n\n**Response (200 OK):**\n```json\n{\n  \"name\": \"name_value\",\n  \"quantity\": 0,\n  \"sku\": \"sku_value\"\n}\n```\n\n### `DELETE /inventoryitem/:id`\nDeletes a InventoryItem record.\n\n**Response (200 OK):**\n```json\n{\n  \"success\": true\n}\n```\n\n---\n\n"
+  }
+}

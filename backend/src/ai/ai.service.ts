@@ -1,0 +1,94 @@
+import { Injectable, Logger, HttpException, HttpStatus, Inject } from '@nestjs/common';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import type { Cache } from 'cache-manager';
+import OpenAI from 'openai';
+import { MetadataService } from '../metadata/metadata.service';
+
+@Injectable()
+export class AiService {
+  private openai: OpenAI | null = null;
+  private readonly logger = new Logger(AiService.name);
+
+  constructor(
+    @Inject(CACHE_MANAGER) private cacheManager: Cache,
+    private readonly metadataService: MetadataService
+  ) {
+    if (process.env.OPENAI_API_KEY) {
+      this.openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    } else {
+      this.logger.warn('OPENAI_API_KEY is not set. AI generation will use a fallback mock.');
+    }
+  }
+
+  async generateAppSchema(prompt: string): Promise<any> {
+    const cacheKey = `ai-prompt:${Buffer.from(prompt).toString('base64')}`;
+    const cached = await this.cacheManager.get(cacheKey);
+    if (cached) {
+      this.logger.log('Returning AI response from cache');
+      return cached;
+    }
+
+    const systemPrompt = `You are an expert AI software architect. 
+You convert a user's app idea into a strict JSON configuration representing the desired application.
+The JSON must define:
+1. "appName": The name of the application.
+2. "backend": { "models": [ { "name": string, "fields": [{ "name": string, "type": string, "isRequired": boolean, "isUnique": boolean }] } ] }
+3. "frontend": { "components": [ { "type": string, "props": object, "id": string } ] }
+4. "workflows": [ { "trigger": string, "actions": string[] } ]
+
+Return ONLY valid JSON using this exact structure.`;
+
+    let rawPayload: any;
+    if (!this.openai) {
+      this.logger.log(`Using mock generation for: ${prompt}`);
+      rawPayload = this.getMockSchema();
+    } else {
+      try {
+        const response = await this.openai.chat.completions.create({
+          model: 'gpt-4o-mini',
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: prompt },
+          ],
+          response_format: { type: 'json_object' },
+        });
+        const content = response.choices[0].message.content;
+        rawPayload = JSON.parse(content || '{}');
+      } catch (error) {
+        this.logger.error('Failed to generate schema via OpenAI', error);
+        throw new HttpException('AI Generation Failed', HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+
+    const projectId = `proj_${Date.now().toString(36)}`;
+    const metadata = await this.metadataService.processAndStore(projectId, rawPayload);
+    
+    // Cache for 1 hour (3600000ms)
+    await this.cacheManager.set(cacheKey, metadata, 3600000);
+    return metadata;
+  }
+
+  private getMockSchema() {
+    return {
+      appName: "GeneratedApp",
+      backend: {
+        models: [
+          {
+            name: "InventoryItem",
+            fields: [
+              { name: "name", type: "string", isRequired: true, isUnique: false },
+              { name: "quantity", type: "int", isRequired: true, isUnique: false },
+              { name: "sku", type: "string", isRequired: true, isUnique: true }
+            ]
+          }
+        ]
+      },
+      frontend: {
+        components: [
+          { type: "table", props: { source: "InventoryItem", columns: ["name", "quantity", "sku"] }, id: "inventory-table" }
+        ]
+      },
+      workflows: []
+    };
+  }
+}

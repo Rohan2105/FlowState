@@ -1,0 +1,56 @@
+[
+  {
+    "id": "wf-inventoryitem-create",
+    "name": "InventoryItem Created",
+    "trigger": {
+      "type": "create",
+      "model": "InventoryItem"
+    },
+    "actions": [
+      {
+        "id": "act-0.2783346842111185",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Store Record"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wf-inventoryitem-update",
+    "name": "InventoryItem Updated",
+    "trigger": {
+      "type": "update",
+      "model": "InventoryItem"
+    },
+    "actions": [
+      {
+        "id": "act-0.9839499643364713",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Log Activity"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wf-inventoryitem-delete",
+    "name": "InventoryItem Deleted",
+    "trigger": {
+      "type": "delete",
+      "model": "InventoryItem"
+    },
+    "actions": [
+      {
+        "id": "act-0.8885071723811879",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Audit Log"
+        }
+      }
+    ]
+  }
+]

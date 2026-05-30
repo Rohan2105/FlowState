@@ -1,0 +1,55 @@
+{
+  "appName": "GeneratedApp",
+  "frontend": {
+    "pages": {
+      "home": {
+        "id": "page-home",
+        "title": "Home",
+        "route": "/",
+        "components": [
+          {
+            "type": "text",
+            "props": {
+              "content": "Welcome to your new app!"
+            },
+            "id": "comp-welcome"
+          }
+        ]
+      }
+    },
+    "navigation": [
+      {
+        "label": "Home",
+        "route": "/"
+      }
+    ]
+  },
+  "backend": {
+    "models": [
+      {
+        "name": "InventoryItem",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "quantity",
+            "type": "int",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "sku",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": true
+          }
+        ]
+      }
+    ]
+  },
+  "workflows": []
+}

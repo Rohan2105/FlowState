@@ -1,0 +1,19 @@
+// Auto-generated Prisma Schema for GeneratedApp
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model InventoryItem {
+  id String @id @default(uuid())
+  name String
+  quantity Int
+  sku String @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
