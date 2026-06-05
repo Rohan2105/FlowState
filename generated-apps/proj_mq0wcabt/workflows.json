@@ -1,0 +1,292 @@
+[
+  {
+    "id": "wf_new_listing_creation",
+    "name": "New Listing Created by Agent",
+    "trigger": {
+      "type": "create",
+      "model": "Listing"
+    },
+    "actions": [
+      {
+        "id": "email_agent_listing_confirmation",
+        "type": "email",
+        "config": {
+          "to": "{{agent.email}}",
+          "subject": "Your Listing Has Been Submitted!",
+          "body": "Dear {{agent.username}},\n\nYour listing '{{listing.title}}' has been successfully submitted and is awaiting review. You can view it in your dashboard.\n\nThank you,\nReal Estate Listing Platform"
+        }
+      },
+      {
+        "id": "notification_admin_new_listing",
+        "type": "notification",
+        "config": {
+          "recipientRole": "Admin",
+          "message": "New listing '{{listing.title}}' submitted by agent {{agent.username}} (ID: {{agent.id}}) for review."
+        }
+      }
+    ]
+  },
+  {
+    "id": "wf_listing_status_update",
+    "name": "Listing Status Updated",
+    "trigger": {
+      "type": "update",
+      "model": "Listing"
+    },
+    "actions": [
+      {
+        "id": "notification_favoriting_users",
+        "type": "notification",
+        "config": {
+          "recipientType": "users_who_favorited_listing",
+          "listingId": "{{listing.id}}",
+          "message": "A listing you favorited, '{{listing.title}}', has updated its status to '{{listing.status}}'."
+        }
+      }
+    ]
+  },
+  {
+    "id": "wf_user_registration",
+    "name": "New User Registered",
+    "trigger": {
+      "type": "create",
+      "model": "User"
+    },
+    "actions": [
+      {
+        "id": "email_welcome_new_user",
+        "type": "email",
+        "config": {
+          "to": "{{user.email}}",
+          "subject": "Welcome to Real Estate Listing Platform!",
+          "body": "Dear {{user.username}},\n\nWelcome to the Real Estate Listing Platform! We're excited to have you. Explore properties, manage your listings, or find your dream home.\n\nBest regards,\nReal Estate Listing Platform Team"
+        }
+      },
+      {
+        "id": "notification_admin_new_agent_registration",
+        "type": "notification",
+        "config": {
+          "recipientRole": "Admin",
+          "message": "New agent '{{user.username}}' (ID: {{user.id}}) has registered. Review their profile if necessary.",
+          "condition": "user.role == 'Agent'"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wf-user-update",
+    "name": "User Updated",
+    "trigger": {
+      "type": "update",
+      "model": "User"
+    },
+    "actions": [
+      {
+        "id": "act-0.4507163534622841",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Log Activity"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wf-user-delete",
+    "name": "User Deleted",
+    "trigger": {
+      "type": "delete",
+      "model": "User"
+    },
+    "actions": [
+      {
+        "id": "act-0.9713111340428039",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Audit Log"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wf-property-create",
+    "name": "Property Created",
+    "trigger": {
+      "type": "create",
+      "model": "Property"
+    },
+    "actions": [
+      {
+        "id": "act-0.7981849049981554",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Store Record"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wf-property-update",
+    "name": "Property Updated",
+    "trigger": {
+      "type": "update",
+      "model": "Property"
+    },
+    "actions": [
+      {
+        "id": "act-0.5264616842399268",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Log Activity"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wf-property-delete",
+    "name": "Property Deleted",
+    "trigger": {
+      "type": "delete",
+      "model": "Property"
+    },
+    "actions": [
+      {
+        "id": "act-0.785173477406584",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Audit Log"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wf-listing-delete",
+    "name": "Listing Deleted",
+    "trigger": {
+      "type": "delete",
+      "model": "Listing"
+    },
+    "actions": [
+      {
+        "id": "act-0.6248012558604477",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Audit Log"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wf-favorite-create",
+    "name": "Favorite Created",
+    "trigger": {
+      "type": "create",
+      "model": "Favorite"
+    },
+    "actions": [
+      {
+        "id": "act-0.8215933463652827",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Store Record"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wf-favorite-update",
+    "name": "Favorite Updated",
+    "trigger": {
+      "type": "update",
+      "model": "Favorite"
+    },
+    "actions": [
+      {
+        "id": "act-0.6867990356170248",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Log Activity"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wf-favorite-delete",
+    "name": "Favorite Deleted",
+    "trigger": {
+      "type": "delete",
+      "model": "Favorite"
+    },
+    "actions": [
+      {
+        "id": "act-0.9694620993385227",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Audit Log"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wf-listingimage-create",
+    "name": "ListingImage Created",
+    "trigger": {
+      "type": "create",
+      "model": "ListingImage"
+    },
+    "actions": [
+      {
+        "id": "act-0.7976848612481449",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Store Record"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wf-listingimage-update",
+    "name": "ListingImage Updated",
+    "trigger": {
+      "type": "update",
+      "model": "ListingImage"
+    },
+    "actions": [
+      {
+        "id": "act-0.8070521329088219",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Log Activity"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wf-listingimage-delete",
+    "name": "ListingImage Deleted",
+    "trigger": {
+      "type": "delete",
+      "model": "ListingImage"
+    },
+    "actions": [
+      {
+        "id": "act-0.5687386483027588",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Audit Log"
+        }
+      }
+    ]
+  }
+]

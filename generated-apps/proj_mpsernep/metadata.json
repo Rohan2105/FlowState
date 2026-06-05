@@ -1,0 +1,49 @@
+{
+  "appName": "Calculator",
+  "frontend": {
+    "pages": {},
+    "navigation": []
+  },
+  "backend": {
+    "models": []
+  },
+  "workflows": [
+    {
+      "trigger": "button_click_digit",
+      "actions": [
+        "append_digit_to_display"
+      ]
+    },
+    {
+      "trigger": "button_click_decimal",
+      "actions": [
+        "append_decimal_to_display"
+      ]
+    },
+    {
+      "trigger": "button_click_operator",
+      "actions": [
+        "store_current_number_and_operator",
+        "clear_display_for_next_input"
+      ]
+    },
+    {
+      "trigger": "button_click_equals",
+      "actions": [
+        "perform_calculation",
+        "update_display_with_result"
+      ]
+    },
+    {
+      "trigger": "button_click_clear",
+      "actions": [
+        "reset_calculator_state",
+        "clear_display"
+      ]
+    }
+  ],
+  "generated": {
+    "prisma": "// Auto-generated Prisma Schema for Calculator\n\ngenerator client {\n  provider = \"prisma-client-js\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}",
+    "swagger": "# API Documentation for Calculator\n\nBase URL: `/api/dynamic/:projectId`\n\n"
+  }
+}

@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Button } from '@/components/ui/button';
+import { Cloud, Database, Layout } from 'lucide-react';
 import { AppPreview } from '@/components/engine/app-preview';
 
 export default function BuilderPage() {
@@ -14,7 +16,7 @@ export default function BuilderPage() {
   useEffect(() => {
     const fetchMetadata = async () => {
       try {
-        const res = await fetch(`http://localhost:4000/api/metadata/${projectId}`);
+        const res = await fetch(`http://localhost:4001/api/metadata/${projectId}`);
         if (!res.ok) throw new Error('Metadata not found');
         const data = await res.json();
         setMetadata(data);
@@ -46,25 +48,20 @@ export default function BuilderPage() {
             FlowState Workspace
           </h1>
           <div className="flex gap-4">
-            <button 
-              onClick={async () => {
+            <Button onClick={async () => {
                 try {
-                  const res = await fetch(`http://localhost:4000/api/export/github`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId }) });
-                  if (res.ok) alert('Exported to GitHub successfully!');
-                  else alert('Failed to export to GitHub');
+                  const res = await fetch(`http://localhost:4001/api/export/github`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId }) });
+                  const data = await res.json();
+                  alert(`Exported to GitHub: ${data.url}`);
                 } catch (e) {
-                  console.error(e);
-                  alert('Error exporting to GitHub');
+                  alert("Failed to export");
                 }
-              }}
-              className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors flex justify-center items-center gap-2"
-            >
-              Export to GitHub
-            </button>
-            <button 
-              onClick={async () => {
+              }} variant="outline">
+                Push to GitHub
+              </Button>
+            <Button onClick={async () => {
                 try {
-                  const res = await fetch(`http://localhost:4000/api/deploy/${projectId}/vercel`, { method: 'POST' });
+                  const res = await fetch(`http://localhost:4001/api/deploy/${projectId}/vercel`, { method: 'POST' });
                   if (res.ok) alert('Deployment initiated successfully!');
                   else alert('Failed to initiate deployment');
                 } catch (e) {
@@ -75,7 +72,7 @@ export default function BuilderPage() {
               className="flex-1 px-4 py-2 border border-white/20 hover:bg-white/10 text-white rounded-md transition-colors flex justify-center items-center gap-2"
             >
               Deploy to Vercel
-            </button>
+            </Button>
           </div>
         </div>
 

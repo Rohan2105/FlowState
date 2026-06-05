@@ -1,0 +1,90 @@
+// Auto-generated Prisma Schema for Real Estate Listing Platform
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id String @id @default(uuid())
+  id Int @unique
+  username String @unique
+  email String @unique
+  passwordHash String
+  role String
+  createdAt DateTime
+  updatedAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Property {
+  id String @id @default(uuid())
+  id Int @unique
+  address String
+  city String
+  state String
+  zipCode String
+  country String
+  latitude Float?
+  longitude Float?
+  propertyType String
+  bedrooms Int?
+  bathrooms Float?
+  squareFootage Int?
+  lotSize Float?
+  yearBuilt Int?
+  createdAt DateTime
+  updatedAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Listing {
+  id String @id @default(uuid())
+  id Int @unique
+  propertyIdId String
+  propertyId Property @relation(fields: [propertyIdId], references: [id])
+  agentIdId String
+  agentId User @relation(fields: [agentIdId], references: [id])
+  title String
+  description String
+  price Float
+  currency String
+  listingType String
+  status String
+  createdAt DateTime
+  updatedAt DateTime
+  publishedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Favorite {
+  id String @id @default(uuid())
+  id Int @unique
+  userIdId String
+  userId User @relation(fields: [userIdId], references: [id])
+  listingIdId String
+  listingId Listing @relation(fields: [listingIdId], references: [id])
+  createdAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ListingImage {
+  id String @id @default(uuid())
+  id Int @unique
+  listingIdId String
+  listingId Listing @relation(fields: [listingIdId], references: [id])
+  url String
+  altText String?
+  isPrimary Boolean?
+  order Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

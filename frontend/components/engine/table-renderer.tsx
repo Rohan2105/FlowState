@@ -13,7 +13,7 @@ export const TableRenderer = ({ props, data, projectId, onRefresh, onNavigateToC
     
     setDeletingId(id);
     try {
-      const res = await fetch(`http://localhost:4000/api/dynamic/${projectId}/${modelName}/${id}`, {
+      const res = await fetch(`http://localhost:4001/api/dynamic/${projectId}/${modelName}/${id}`, {
         method: 'DELETE'
       });
       if (res.ok && onRefresh) {

@@ -1,7 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Inject } from '@nestjs/common';
 import { MetadataService } from '../metadata/metadata.service';
-import { InjectQueue } from '@nestjs/bull';
-import type { Queue } from 'bull';
 
 @Injectable()
 export class WorkflowService {
@@ -9,7 +7,7 @@ export class WorkflowService {
 
   constructor(
     private readonly metadataService: MetadataService,
-    @InjectQueue('workflow') private workflowQueue: Queue
+    @Inject('BullQueue_workflow') private workflowQueue: any
   ) {}
 
   async triggerEvent(projectId: string, eventType: string, payload: any) {

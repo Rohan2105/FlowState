@@ -18,10 +18,8 @@ const workflow_module_1 = require("./workflows/workflow.module");
 const export_module_1 = require("./export/export.module");
 const import_module_1 = require("./common/import.module");
 const cache_manager_1 = require("@nestjs/cache-manager");
-const cache_manager_redis_yet_1 = require("cache-manager-redis-yet");
 const throttler_1 = require("@nestjs/throttler");
 const core_1 = require("@nestjs/core");
-const bull_1 = require("@nestjs/bull");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -32,22 +30,8 @@ exports.AppModule = AppModule = __decorate([
                     ttl: 60000,
                     limit: 10,
                 }]),
-            cache_manager_1.CacheModule.registerAsync({
+            cache_manager_1.CacheModule.register({
                 isGlobal: true,
-                useFactory: async () => ({
-                    store: await (0, cache_manager_redis_yet_1.redisStore)({
-                        socket: {
-                            host: '127.0.0.1',
-                            port: 6379,
-                        },
-                    }),
-                }),
-            }),
-            bull_1.BullModule.forRoot({
-                redis: {
-                    host: '127.0.0.1',
-                    port: 6379,
-                },
             }),
             ai_module_1.AiModule,
             dynamic_runtime_module_1.DynamicRuntimeModule,

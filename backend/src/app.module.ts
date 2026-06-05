@@ -9,10 +9,8 @@ import { WorkflowModule } from './workflows/workflow.module';
 import { ExportModule } from './export/export.module';
 import { ImportModule } from './common/import.module';
 import { CacheModule } from '@nestjs/cache-manager';
-import { redisStore } from 'cache-manager-redis-yet';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
-import { BullModule } from '@nestjs/bull';
 
 @Module({
   imports: [
@@ -20,22 +18,8 @@ import { BullModule } from '@nestjs/bull';
       ttl: 60000,
       limit: 10,
     }]),
-    CacheModule.registerAsync({
+    CacheModule.register({
       isGlobal: true,
-      useFactory: async () => ({
-        store: await redisStore({
-          socket: {
-            host: '127.0.0.1',
-            port: 6379,
-          },
-        }),
-      }),
-    }),
-    BullModule.forRoot({
-      redis: {
-        host: '127.0.0.1',
-        port: 6379,
-      },
     }),
     AiModule,
     DynamicRuntimeModule,

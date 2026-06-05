@@ -24,8 +24,8 @@ let AiController = class AiController {
         if (!prompt) {
             return { error: 'Prompt is required' };
         }
-        const schema = await this.aiService.generateAppSchema(prompt);
-        return schema;
+        const result = await this.aiService.generateAppSchema(prompt);
+        return result.schema;
     }
 };
 exports.AiController = AiController;

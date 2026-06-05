@@ -1,0 +1,351 @@
+{
+  "appName": "SaaS CRM Pro",
+  "auth": {
+    "roles": [
+      "Admin",
+      "Sales"
+    ],
+    "rules": [
+      {
+        "role": "Admin",
+        "permissions": [
+          "view_all",
+          "edit_all"
+        ]
+      }
+    ]
+  },
+  "frontend": {
+    "pages": {
+      "/dashboard": {
+        "id": "p1",
+        "title": "CRM Dashboard",
+        "route": "/dashboard",
+        "components": [
+          {
+            "id": "c1",
+            "type": "table",
+            "props": {
+              "dataModel": "Client",
+              "columns": [
+                "name",
+                "revenue"
+              ]
+            }
+          }
+        ]
+      },
+      "/leads": {
+        "id": "p2",
+        "title": "Lead Generation",
+        "route": "/leads",
+        "components": [
+          {
+            "id": "c2",
+            "type": "form",
+            "props": {
+              "targetModel": "Lead",
+              "fields": [
+                "email"
+              ]
+            }
+          }
+        ]
+      },
+      "clients": {
+        "id": "page-client-list",
+        "title": "Client Dashboard",
+        "route": "/clients",
+        "components": [
+          {
+            "id": "comp-client-table",
+            "type": "table",
+            "props": {
+              "model": "Client",
+              "columns": [
+                "name",
+                "revenue"
+              ],
+              "actions": [
+                "edit",
+                "delete"
+              ]
+            }
+          }
+        ]
+      },
+      "client-new": {
+        "id": "page-client-new",
+        "title": "Create Client",
+        "route": "/clients/new",
+        "components": [
+          {
+            "id": "comp-client-create-form",
+            "type": "form",
+            "props": {
+              "model": "Client",
+              "mode": "create",
+              "fields": [
+                {
+                  "name": "name",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "revenue",
+                  "type": "float",
+                  "isRequired": true,
+                  "isUnique": false
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "client-edit": {
+        "id": "page-client-edit",
+        "title": "Edit Client",
+        "route": "/clients/:id/edit",
+        "components": [
+          {
+            "id": "comp-client-edit-form",
+            "type": "form",
+            "props": {
+              "model": "Client",
+              "mode": "edit",
+              "fields": [
+                {
+                  "name": "name",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "revenue",
+                  "type": "float",
+                  "isRequired": true,
+                  "isUnique": false
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "lead-new": {
+        "id": "page-lead-new",
+        "title": "Create Lead",
+        "route": "/leads/new",
+        "components": [
+          {
+            "id": "comp-lead-create-form",
+            "type": "form",
+            "props": {
+              "model": "Lead",
+              "mode": "create",
+              "fields": [
+                {
+                  "name": "email",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": true
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "lead-edit": {
+        "id": "page-lead-edit",
+        "title": "Edit Lead",
+        "route": "/leads/:id/edit",
+        "components": [
+          {
+            "id": "comp-lead-edit-form",
+            "type": "form",
+            "props": {
+              "model": "Lead",
+              "mode": "edit",
+              "fields": [
+                {
+                  "name": "email",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": true
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "navigation": [
+      {
+        "label": "Dashboard",
+        "route": "/dashboard"
+      },
+      {
+        "label": "Leads",
+        "route": "/leads"
+      }
+    ]
+  },
+  "backend": {
+    "models": [
+      {
+        "name": "Client",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "revenue",
+            "type": "float",
+            "isRequired": true,
+            "isUnique": false
+          }
+        ]
+      },
+      {
+        "name": "Lead",
+        "fields": [
+          {
+            "name": "email",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": true
+          }
+        ]
+      }
+    ],
+    "api": [
+      {
+        "path": "/api/clients",
+        "method": "GET",
+        "rolesAllowed": [
+          "Admin",
+          "Sales"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "wf-client-create",
+      "name": "Client Created",
+      "trigger": {
+        "type": "create",
+        "model": "Client"
+      },
+      "actions": [
+        {
+          "id": "act-0.6520123245882921",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Store Record"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-client-update",
+      "name": "Client Updated",
+      "trigger": {
+        "type": "update",
+        "model": "Client"
+      },
+      "actions": [
+        {
+          "id": "act-0.9478153844827006",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Log Activity"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-client-delete",
+      "name": "Client Deleted",
+      "trigger": {
+        "type": "delete",
+        "model": "Client"
+      },
+      "actions": [
+        {
+          "id": "act-0.2958831935855728",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Audit Log"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-lead-create",
+      "name": "Lead Created",
+      "trigger": {
+        "type": "create",
+        "model": "Lead"
+      },
+      "actions": [
+        {
+          "id": "act-0.5893511994597955",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Store Record"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-lead-update",
+      "name": "Lead Updated",
+      "trigger": {
+        "type": "update",
+        "model": "Lead"
+      },
+      "actions": [
+        {
+          "id": "act-0.2041257513360729",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Log Activity"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-lead-delete",
+      "name": "Lead Deleted",
+      "trigger": {
+        "type": "delete",
+        "model": "Lead"
+      },
+      "actions": [
+        {
+          "id": "act-0.24977667510235302",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Audit Log"
+          }
+        }
+      ]
+    }
+  ],
+  "generated": {
+    "prisma": "// Auto-generated Prisma Schema for SaaS CRM Pro\n\ngenerator client {\n  provider = \"prisma-client-js\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel Client {\n  id String @id @default(uuid())\n  name String\n  revenue Float\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n}\n\nmodel Lead {\n  id String @id @default(uuid())\n  email String @unique\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n}",
+    "swagger": "# API Documentation for SaaS CRM Pro\n\nBase URL: `/api/dynamic/:projectId`\n\n## Client Endpoints\n\n### `GET /client`\nReturns all Client records.\n\n**Response (200 OK):**\n```json\n[\n  {\n    \"name\": \"name_value\",\n    \"revenue\": 0\n  }\n]\n```\n\n### `POST /client`\nCreates a new Client record.\n\n**Request Body:**\n```json\n{\n  \"name\": \"name_value\",\n  \"revenue\": 0\n}\n```\n\n**Response (201 Created):**\n```json\n{\n  \"name\": \"name_value\",\n  \"revenue\": 0\n}\n```\n\n### `PUT /client/:id`\nUpdates an existing Client record.\n\n**Request Body:**\n```json\n{\n  \"name\": \"name_value\",\n  \"revenue\": 0\n}\n```\n\n**Response (200 OK):**\n```json\n{\n  \"name\": \"name_value\",\n  \"revenue\": 0\n}\n```\n\n### `DELETE /client/:id`\nDeletes a Client record.\n\n**Response (200 OK):**\n```json\n{\n  \"success\": true\n}\n```\n\n---\n\n## Lead Endpoints\n\n### `GET /lead`\nReturns all Lead records.\n\n**Response (200 OK):**\n```json\n[\n  {\n    \"email\": \"email_value\"\n  }\n]\n```\n\n### `POST /lead`\nCreates a new Lead record.\n\n**Request Body:**\n```json\n{\n  \"email\": \"email_value\"\n}\n```\n\n**Response (201 Created):**\n```json\n{\n  \"email\": \"email_value\"\n}\n```\n\n### `PUT /lead/:id`\nUpdates an existing Lead record.\n\n**Request Body:**\n```json\n{\n  \"email\": \"email_value\"\n}\n```\n\n**Response (200 OK):**\n```json\n{\n  \"email\": \"email_value\"\n}\n```\n\n### `DELETE /lead/:id`\nDeletes a Lead record.\n\n**Response (200 OK):**\n```json\n{\n  \"success\": true\n}\n```\n\n---\n\n"
+  }
+}

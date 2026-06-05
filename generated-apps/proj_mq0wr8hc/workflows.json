@@ -1,0 +1,110 @@
+[
+  {
+    "id": "wf-client-create",
+    "name": "Client Created",
+    "trigger": {
+      "type": "create",
+      "model": "Client"
+    },
+    "actions": [
+      {
+        "id": "act-0.6520123245882921",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Store Record"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wf-client-update",
+    "name": "Client Updated",
+    "trigger": {
+      "type": "update",
+      "model": "Client"
+    },
+    "actions": [
+      {
+        "id": "act-0.9478153844827006",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Log Activity"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wf-client-delete",
+    "name": "Client Deleted",
+    "trigger": {
+      "type": "delete",
+      "model": "Client"
+    },
+    "actions": [
+      {
+        "id": "act-0.2958831935855728",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Audit Log"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wf-lead-create",
+    "name": "Lead Created",
+    "trigger": {
+      "type": "create",
+      "model": "Lead"
+    },
+    "actions": [
+      {
+        "id": "act-0.5893511994597955",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Store Record"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wf-lead-update",
+    "name": "Lead Updated",
+    "trigger": {
+      "type": "update",
+      "model": "Lead"
+    },
+    "actions": [
+      {
+        "id": "act-0.2041257513360729",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Log Activity"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wf-lead-delete",
+    "name": "Lead Deleted",
+    "trigger": {
+      "type": "delete",
+      "model": "Lead"
+    },
+    "actions": [
+      {
+        "id": "act-0.24977667510235302",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Audit Log"
+        }
+      }
+    ]
+  }
+]

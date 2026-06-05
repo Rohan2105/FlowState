@@ -125,12 +125,14 @@ let MetadataNormalizer = class MetadataNormalizer {
         });
         return {
             appName,
+            auth: rawPayload?.auth || { roles: [], rules: [] },
             frontend: {
                 pages: normalizedPages,
                 navigation
             },
             backend: {
-                models
+                models,
+                api: backend.api || []
             },
             workflows
         };

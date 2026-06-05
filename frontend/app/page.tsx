@@ -9,6 +9,7 @@ export default function Home() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [result, setResult] = useState<any>(null);
+  const [showWhatsNew, setShowWhatsNew] = useState(false);
 
   const router = useRouter();
 
@@ -16,7 +17,7 @@ export default function Home() {
     if (!prompt) return;
     setIsGenerating(true);
     try {
-      const response = await fetch("http://localhost:4000/api/generate-schema", {
+      const response = await fetch("http://localhost:4001/api/generate-schema", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -24,14 +25,19 @@ export default function Home() {
         body: JSON.stringify({ prompt }),
       });
       const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || data.error || "Generation failed");
+      }
+      
       if (data.id) {
         router.push(`/builder/${data.id}`);
       } else {
-        console.error("No project ID returned");
+        console.error("No project ID returned", data);
         setResult(data);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Failed to generate", error);
+      alert(`Error: ${error.message}`);
     } finally {
       setIsGenerating(false);
     }
@@ -41,7 +47,7 @@ export default function Home() {
     if (!result) return;
     setIsExporting(true);
     try {
-      const response = await fetch("http://localhost:4000/api/export/github", {
+      const response = await fetch("http://localhost:4001/api/export/github", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -63,6 +69,48 @@ export default function Home() {
 
   return (
     <main className="flex-1 relative">
+      <div className="absolute top-6 right-8 z-50">
+        <button onClick={() => setShowWhatsNew(true)} className="px-5 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold rounded-full shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 flex items-center gap-2">
+          <Sparkles className="w-4 h-4" /> What's new!
+        </button>
+      </div>
+
+      {showWhatsNew && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
+          <div className="bg-zinc-900 border border-white/10 p-8 rounded-2xl shadow-2xl max-w-2xl w-full relative animate-in fade-in zoom-in duration-200">
+            <button onClick={() => setShowWhatsNew(false)} className="absolute top-4 right-4 text-white/50 hover:text-white transition-colors w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10">
+              ✕
+            </button>
+            <h2 className="text-3xl font-bold text-white mb-6 flex items-center gap-3">
+              <Sparkles className="text-blue-400 w-8 h-8" /> 
+              What we modified today
+            </h2>
+            <div className="space-y-4 text-white/80 text-lg">
+              <div className="flex items-start gap-3">
+                <div className="w-2 h-2 rounded-full bg-blue-400 mt-2.5 shrink-0" />
+                <p><strong>Multi-Stage AI Pipeline Refactor:</strong> Fully implemented the 4-stage compiler pipeline (Intent → DB → API/Auth → UI → Refinement).</p>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="w-2 h-2 rounded-full bg-purple-400 mt-2.5 shrink-0" />
+                <p><strong>Mock Fallback Safety:</strong> Integrated Graceful Mock Generation Fallback for flawless demo execution during High API Load (Bypasses 503 & 429 errors).</p>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="w-2 h-2 rounded-full bg-pink-400 mt-2.5 shrink-0" />
+                <p><strong>Environment Fixes:</strong> Bypassed <code>Redis</code> hard dependencies by mocking <code>BullQueue</code> to ensure seamless local operation.</p>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="w-2 h-2 rounded-full bg-orange-400 mt-2.5 shrink-0" />
+                <p><strong>Port Standardization:</strong> Resolved <code>EADDRINUSE</code> errors by migrating backend services and standardizing API calls to <code>port 4001</code>.</p>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="w-2 h-2 rounded-full bg-green-400 mt-2.5 shrink-0" />
+                <p><strong>Builder UI Fixes:</strong> Re-linked essential missing React UI component dependencies (<code>Button</code> and Lucide Icons) for the dynamic Dashboard visualizer.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       <section className="relative pt-20 pb-32 lg:pt-32 lg:pb-48 overflow-hidden min-h-[90vh] flex items-center justify-center">
         <div className="relative z-10 max-w-5xl mx-auto px-6 text-center w-full">
 

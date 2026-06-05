@@ -1,0 +1,275 @@
+{
+  "appName": "Inventory Management App",
+  "frontend": {
+    "pages": {
+      "products": {
+        "id": "page-product-list",
+        "title": "Product Dashboard",
+        "route": "/products",
+        "components": [
+          {
+            "id": "comp-product-table",
+            "type": "table",
+            "props": {
+              "model": "Product",
+              "columns": [
+                "name",
+                "description",
+                "sku",
+                "price",
+                "quantity",
+                "category"
+              ],
+              "actions": [
+                "edit",
+                "delete"
+              ]
+            }
+          }
+        ]
+      },
+      "product-new": {
+        "id": "page-product-new",
+        "title": "Create Product",
+        "route": "/products/new",
+        "components": [
+          {
+            "id": "comp-product-create-form",
+            "type": "form",
+            "props": {
+              "model": "Product",
+              "mode": "create",
+              "fields": [
+                {
+                  "name": "name",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": true
+                },
+                {
+                  "name": "description",
+                  "type": "string",
+                  "isRequired": false,
+                  "isUnique": false
+                },
+                {
+                  "name": "sku",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": true
+                },
+                {
+                  "name": "price",
+                  "type": "float",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "quantity",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "category",
+                  "type": "string",
+                  "isRequired": false,
+                  "isUnique": false
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "product-edit": {
+        "id": "page-product-edit",
+        "title": "Edit Product",
+        "route": "/products/:id/edit",
+        "components": [
+          {
+            "id": "comp-product-edit-form",
+            "type": "form",
+            "props": {
+              "model": "Product",
+              "mode": "edit",
+              "fields": [
+                {
+                  "name": "name",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": true
+                },
+                {
+                  "name": "description",
+                  "type": "string",
+                  "isRequired": false,
+                  "isUnique": false
+                },
+                {
+                  "name": "sku",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": true
+                },
+                {
+                  "name": "price",
+                  "type": "float",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "quantity",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "category",
+                  "type": "string",
+                  "isRequired": false,
+                  "isUnique": false
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "navigation": [
+      {
+        "label": "Product Dashboard",
+        "route": "/products"
+      }
+    ]
+  },
+  "backend": {
+    "models": [
+      {
+        "name": "Product",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": true
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "isRequired": false,
+            "isUnique": false
+          },
+          {
+            "name": "sku",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": true
+          },
+          {
+            "name": "price",
+            "type": "float",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "quantity",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "category",
+            "type": "string",
+            "isRequired": false,
+            "isUnique": false
+          }
+        ]
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "trigger": "appInitialized",
+      "actions": [
+        "fetchProducts"
+      ]
+    },
+    {
+      "trigger": "productCreationForm.onSubmit",
+      "actions": [
+        "saveProduct"
+      ]
+    },
+    {
+      "trigger": "mainProductList.onEditProduct",
+      "actions": [
+        "loadProductForEditing",
+        "openProductCreationForm"
+      ]
+    },
+    {
+      "trigger": "mainProductList.onDeleteProduct",
+      "actions": [
+        "deleteProduct"
+      ]
+    },
+    {
+      "id": "wf-product-create",
+      "name": "Product Created",
+      "trigger": {
+        "type": "create",
+        "model": "Product"
+      },
+      "actions": [
+        {
+          "id": "act-0.7057681312168164",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Store Record"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-product-update",
+      "name": "Product Updated",
+      "trigger": {
+        "type": "update",
+        "model": "Product"
+      },
+      "actions": [
+        {
+          "id": "act-0.7307102459404455",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Log Activity"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-product-delete",
+      "name": "Product Deleted",
+      "trigger": {
+        "type": "delete",
+        "model": "Product"
+      },
+      "actions": [
+        {
+          "id": "act-0.6986314940648929",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Audit Log"
+          }
+        }
+      ]
+    }
+  ],
+  "generated": {
+    "prisma": "// Auto-generated Prisma Schema for Inventory Management App\n\ngenerator client {\n  provider = \"prisma-client-js\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel Product {\n  id String @id @default(uuid())\n  name String @unique\n  description String?\n  sku String @unique\n  price Float\n  quantity String\n  category String?\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n}",
+    "swagger": "# API Documentation for Inventory Management App\n\nBase URL: `/api/dynamic/:projectId`\n\n## Product Endpoints\n\n### `GET /product`\nReturns all Product records.\n\n**Response (200 OK):**\n```json\n[\n  {\n    \"name\": \"name_value\",\n    \"description\": \"description_value\",\n    \"sku\": \"sku_value\",\n    \"price\": 0,\n    \"quantity\": \"quantity_value\",\n    \"category\": \"category_value\"\n  }\n]\n```\n\n### `POST /product`\nCreates a new Product record.\n\n**Request Body:**\n```json\n{\n  \"name\": \"name_value\",\n  \"description\": \"description_value\",\n  \"sku\": \"sku_value\",\n  \"price\": 0,\n  \"quantity\": \"quantity_value\",\n  \"category\": \"category_value\"\n}\n```\n\n**Response (201 Created):**\n```json\n{\n  \"name\": \"name_value\",\n  \"description\": \"description_value\",\n  \"sku\": \"sku_value\",\n  \"price\": 0,\n  \"quantity\": \"quantity_value\",\n  \"category\": \"category_value\"\n}\n```\n\n### `PUT /product/:id`\nUpdates an existing Product record.\n\n**Request Body:**\n```json\n{\n  \"name\": \"name_value\",\n  \"description\": \"description_value\",\n  \"sku\": \"sku_value\",\n  \"price\": 0,\n  \"quantity\": \"quantity_value\",\n  \"category\": \"category_value\"\n}\n```\n\n**Response (200 OK):**\n```json\n{\n  \"name\": \"name_value\",\n  \"description\": \"description_value\",\n  \"sku\": \"sku_value\",\n  \"price\": 0,\n  \"quantity\": \"quantity_value\",\n  \"category\": \"category_value\"\n}\n```\n\n### `DELETE /product/:id`\nDeletes a Product record.\n\n**Response (200 OK):**\n```json\n{\n  \"success\": true\n}\n```\n\n---\n\n"
+  }
+}

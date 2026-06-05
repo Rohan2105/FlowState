@@ -16,7 +16,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.WorkflowService = void 0;
 const common_1 = require("@nestjs/common");
 const metadata_service_1 = require("../metadata/metadata.service");
-const bull_1 = require("@nestjs/bull");
 let WorkflowService = WorkflowService_1 = class WorkflowService {
     metadataService;
     workflowQueue;
@@ -42,7 +41,7 @@ let WorkflowService = WorkflowService_1 = class WorkflowService {
 exports.WorkflowService = WorkflowService;
 exports.WorkflowService = WorkflowService = WorkflowService_1 = __decorate([
     (0, common_1.Injectable)(),
-    __param(1, (0, bull_1.InjectQueue)('workflow')),
+    __param(1, (0, common_1.Inject)('BullQueue_workflow')),
     __metadata("design:paramtypes", [metadata_service_1.MetadataService, Object])
 ], WorkflowService);
 //# sourceMappingURL=workflow.service.js.map

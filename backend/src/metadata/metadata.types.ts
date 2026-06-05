@@ -1,18 +1,36 @@
 export interface AppMetadata {
   id?: string;
   appName: string;
+  auth: AuthMetadata;
   frontend: {
     pages: Record<string, PageMetadata>;
     navigation: NavigationItem[];
   };
   backend: {
     models: ModelMetadata[];
+    api: ApiEndpointMetadata[];
   };
   workflows: WorkflowMetadata[];
   generated?: {
     prisma?: string;
     swagger?: string;
   };
+}
+
+export interface AuthMetadata {
+  roles: string[];
+  rules: {
+    role: string;
+    permissions: string[];
+  }[];
+}
+
+export interface ApiEndpointMetadata {
+  path: string;
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
+  rolesAllowed: string[];
+  requestSchema?: Record<string, any>;
+  responseSchema?: Record<string, any>;
 }
 
 export interface PageMetadata {

@@ -8,22 +8,29 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.WorkflowModule = void 0;
 const common_1 = require("@nestjs/common");
-const bull_1 = require("@nestjs/bull");
 const workflow_service_1 = require("./workflow.service");
 const workflow_processor_1 = require("./workflow.processor");
 const metadata_module_1 = require("../metadata/metadata.module");
+const mockQueue = {
+    add: async (name, data) => {
+        console.log(`[MockQueue] Added job ${name}`);
+        new workflow_processor_1.WorkflowProcessor().handleWorkflow({ id: 'mock', data });
+    }
+};
 let WorkflowModule = class WorkflowModule {
 };
 exports.WorkflowModule = WorkflowModule;
 exports.WorkflowModule = WorkflowModule = __decorate([
     (0, common_1.Module)({
-        imports: [
-            metadata_module_1.MetadataModule,
-            bull_1.BullModule.registerQueue({
-                name: 'workflow',
-            })
+        imports: [metadata_module_1.MetadataModule],
+        providers: [
+            workflow_service_1.WorkflowService,
+            workflow_processor_1.WorkflowProcessor,
+            {
+                provide: 'BullQueue_workflow',
+                useValue: mockQueue
+            }
         ],
-        providers: [workflow_service_1.WorkflowService, workflow_processor_1.WorkflowProcessor],
         exports: [workflow_service_1.WorkflowService],
     })
 ], WorkflowModule);

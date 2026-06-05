@@ -1,0 +1,2777 @@
+{
+  "appName": "Real Estate Listing Platform",
+  "auth": {
+    "roles": [
+      "Agent",
+      "Regular User",
+      "Admin",
+      "Guest"
+    ],
+    "rules": [
+      {
+        "role": "Admin",
+        "permissions": [
+          "manage:users",
+          "manage:properties",
+          "manage:listings",
+          "manage:listing_images",
+          "view:analytics",
+          "view:all_listings",
+          "view:all_properties",
+          "read:own_user_profile",
+          "update:own_user_profile"
+        ]
+      },
+      {
+        "role": "Agent",
+        "permissions": [
+          "create:listing",
+          "read:own_listing",
+          "update:own_listing",
+          "delete:own_listing",
+          "create:property",
+          "read:own_property",
+          "update:own_property",
+          "delete:own_property",
+          "create:listing_image",
+          "read:own_listing_image",
+          "update:own_listing_image",
+          "delete:own_listing_image",
+          "view:agent_dashboard",
+          "view:all_listings",
+          "view:all_properties",
+          "read:own_user_profile",
+          "update:own_user_profile"
+        ]
+      },
+      {
+        "role": "Regular User",
+        "permissions": [
+          "read:all_listings",
+          "read:all_properties",
+          "manage:own_favorites",
+          "read:own_user_profile",
+          "update:own_user_profile"
+        ]
+      },
+      {
+        "role": "Guest",
+        "permissions": [
+          "read:all_listings",
+          "read:all_properties",
+          "authenticate:user",
+          "register:user"
+        ]
+      }
+    ]
+  },
+  "frontend": {
+    "pages": {
+      "/": {
+        "id": "home_page",
+        "title": "Real Estate Listings",
+        "route": "/",
+        "components": [
+          {
+            "id": "listing_search_form",
+            "type": "form",
+            "props": {
+              "model": "Listing",
+              "fields": [
+                {
+                  "name": "city",
+                  "type": "text",
+                  "label": "City"
+                },
+                {
+                  "name": "propertyType",
+                  "type": "select",
+                  "label": "Property Type",
+                  "options": [
+                    "House",
+                    "Apartment",
+                    "Condo",
+                    "Land"
+                  ]
+                },
+                {
+                  "name": "minPrice",
+                  "type": "number",
+                  "label": "Min Price"
+                },
+                {
+                  "name": "maxPrice",
+                  "type": "number",
+                  "label": "Max Price"
+                },
+                {
+                  "name": "bedrooms",
+                  "type": "number",
+                  "label": "Bedrooms"
+                },
+                {
+                  "name": "bathrooms",
+                  "type": "number",
+                  "label": "Bathrooms"
+                }
+              ],
+              "submitAction": "searchListings"
+            }
+          },
+          {
+            "id": "featured_listings_list",
+            "type": "card",
+            "props": {
+              "model": "Listing",
+              "displayFields": [
+                "title",
+                "address",
+                "city",
+                "price",
+                "propertyType",
+                "primaryImage"
+              ],
+              "fetchPath": "/api/listings?featured=true",
+              "cardLayout": "grid"
+            }
+          }
+        ]
+      },
+      "/login": {
+        "id": "login_page",
+        "title": "Login",
+        "route": "/login",
+        "components": [
+          {
+            "id": "login_form",
+            "type": "form",
+            "props": {
+              "model": "User",
+              "fields": [
+                {
+                  "name": "email",
+                  "type": "email",
+                  "label": "Email"
+                },
+                {
+                  "name": "password",
+                  "type": "password",
+                  "label": "Password"
+                }
+              ],
+              "submitAction": "authenticateUser",
+              "apiEndpoint": "/api/auth/login"
+            }
+          }
+        ]
+      },
+      "/register": {
+        "id": "register_page",
+        "title": "Register",
+        "route": "/register",
+        "components": [
+          {
+            "id": "register_form",
+            "type": "form",
+            "props": {
+              "model": "User",
+              "fields": [
+                {
+                  "name": "username",
+                  "type": "text",
+                  "label": "Username"
+                },
+                {
+                  "name": "email",
+                  "type": "email",
+                  "label": "Email"
+                },
+                {
+                  "name": "password",
+                  "type": "password",
+                  "label": "Password"
+                },
+                {
+                  "name": "role",
+                  "type": "select",
+                  "label": "Register as",
+                  "options": [
+                    "Regular User",
+                    "Agent"
+                  ],
+                  "defaultValue": "Regular User"
+                }
+              ],
+              "submitAction": "registerUser",
+              "apiEndpoint": "/api/auth/register"
+            }
+          }
+        ]
+      },
+      "/listings/:id": {
+        "id": "listing_details_page",
+        "title": "Listing Details",
+        "route": "/listings/:id",
+        "components": [
+          {
+            "id": "listing_image_gallery",
+            "type": "card",
+            "props": {
+              "model": "ListingImage",
+              "displayType": "carousel",
+              "fetchPath": "/api/listings/{id}/images"
+            }
+          },
+          {
+            "id": "listing_details_card",
+            "type": "card",
+            "props": {
+              "model": "Listing",
+              "displayFields": [
+                "title",
+                "description",
+                "price",
+                "currency",
+                "listingType",
+                "status",
+                "property.address",
+                "property.city",
+                "property.state",
+                "property.zipCode",
+                "property.country",
+                "property.propertyType",
+                "property.bedrooms",
+                "property.bathrooms",
+                "property.squareFootage",
+                "property.yearBuilt"
+              ],
+              "fetchPath": "/api/listings/{id}"
+            }
+          },
+          {
+            "id": "add_to_favorites_button",
+            "type": "button",
+            "props": {
+              "label": "Add to Favorites",
+              "action": "addToFavorites",
+              "apiEndpoint": "/api/favorites",
+              "method": "POST",
+              "requiresAuth": true,
+              "roles": [
+                "Regular User"
+              ]
+            }
+          }
+        ]
+      },
+      "/dashboard": {
+        "id": "user_dashboard_page",
+        "title": "My Profile",
+        "route": "/dashboard",
+        "components": [
+          {
+            "id": "user_profile_card",
+            "type": "card",
+            "props": {
+              "model": "User",
+              "displayFields": [
+                "username",
+                "email",
+                "role",
+                "createdAt"
+              ],
+              "fetchPath": "/api/users/me"
+            }
+          },
+          {
+            "id": "edit_profile_form",
+            "type": "form",
+            "props": {
+              "model": "User",
+              "fields": [
+                {
+                  "name": "username",
+                  "type": "text",
+                  "label": "Username"
+                },
+                {
+                  "name": "email",
+                  "type": "email",
+                  "label": "Email"
+                },
+                {
+                  "name": "password",
+                  "type": "password",
+                  "label": "New Password",
+                  "optional": true
+                }
+              ],
+              "submitAction": "updateUserProfile",
+              "apiEndpoint": "/api/users/me",
+              "method": "PUT"
+            }
+          }
+        ]
+      },
+      "/favorites": {
+        "id": "favorites_page",
+        "title": "My Favorites",
+        "route": "/favorites",
+        "components": [
+          {
+            "id": "favorites_listings_table",
+            "type": "table",
+            "props": {
+              "model": "Favorite",
+              "columns": [
+                {
+                  "name": "listing.title",
+                  "label": "Title"
+                },
+                {
+                  "name": "listing.address",
+                  "label": "Address"
+                },
+                {
+                  "name": "listing.price",
+                  "label": "Price"
+                },
+                {
+                  "name": "createdAt",
+                  "label": "Added On"
+                },
+                {
+                  "name": "actions",
+                  "label": "Actions",
+                  "buttons": [
+                    {
+                      "label": "View",
+                      "route": "/listings/{listing.id}"
+                    },
+                    {
+                      "label": "Remove",
+                      "action": "removeFavorite",
+                      "apiEndpoint": "/api/favorites/{listing.id}",
+                      "method": "DELETE"
+                    }
+                  ]
+                }
+              ],
+              "fetchPath": "/api/favorites"
+            }
+          }
+        ]
+      },
+      "/agent/dashboard": {
+        "id": "agent_dashboard_page",
+        "title": "Agent Dashboard",
+        "route": "/agent/dashboard",
+        "components": [
+          {
+            "id": "agent_listings_summary",
+            "type": "text",
+            "props": {
+              "content": "Total Listings: {{totalListings}}, Active Listings: {{activeListings}}, Pending Listings: {{pendingListings}}",
+              "fetchPath": "/api/agent/dashboard/analytics"
+            }
+          },
+          {
+            "id": "agent_listings_status_chart",
+            "type": "chart",
+            "props": {
+              "dataModel": "Listing",
+              "chartType": "pie",
+              "title": "Listings by Status",
+              "dataEndpoint": "/api/agent/dashboard/analytics?type=status"
+            }
+          }
+        ]
+      },
+      "/agent/listings": {
+        "id": "agent_my_listings_page",
+        "title": "My Listings",
+        "route": "/agent/listings",
+        "components": [
+          {
+            "id": "create_new_listing_button",
+            "type": "button",
+            "props": {
+              "label": "Create New Listing",
+              "action": "navigate",
+              "route": "/agent/listings/new"
+            }
+          },
+          {
+            "id": "agent_listings_table",
+            "type": "table",
+            "props": {
+              "model": "Listing",
+              "columns": [
+                {
+                  "name": "title",
+                  "label": "Title"
+                },
+                {
+                  "name": "address",
+                  "label": "Address"
+                },
+                {
+                  "name": "price",
+                  "label": "Price"
+                },
+                {
+                  "name": "status",
+                  "label": "Status"
+                },
+                {
+                  "name": "createdAt",
+                  "label": "Created On"
+                },
+                {
+                  "name": "actions",
+                  "label": "Actions",
+                  "buttons": [
+                    {
+                      "label": "Edit",
+                      "route": "/agent/listings/{id}/edit"
+                    },
+                    {
+                      "label": "Delete",
+                      "action": "deleteListing",
+                      "apiEndpoint": "/api/listings/{id}",
+                      "method": "DELETE"
+                    }
+                  ]
+                }
+              ],
+              "fetchPath": "/api/agent/dashboard/listings"
+            }
+          }
+        ]
+      },
+      "/agent/listings/new": {
+        "id": "agent_create_listing_page",
+        "title": "Create New Listing",
+        "route": "/agent/listings/new",
+        "components": [
+          {
+            "id": "create_listing_form",
+            "type": "form",
+            "props": {
+              "model": "Listing",
+              "fields": [
+                {
+                  "name": "title",
+                  "type": "text",
+                  "label": "Listing Title",
+                  "isRequired": true
+                },
+                {
+                  "name": "description",
+                  "type": "textarea",
+                  "label": "Description",
+                  "isRequired": true
+                },
+                {
+                  "name": "price",
+                  "type": "number",
+                  "label": "Price",
+                  "isRequired": true
+                },
+                {
+                  "name": "currency",
+                  "type": "text",
+                  "label": "Currency",
+                  "defaultValue": "USD",
+                  "isRequired": true
+                },
+                {
+                  "name": "listingType",
+                  "type": "select",
+                  "label": "Listing Type",
+                  "options": [
+                    "Sale",
+                    "Rent"
+                  ],
+                  "isRequired": true
+                },
+                {
+                  "name": "status",
+                  "type": "select",
+                  "label": "Status",
+                  "options": [
+                    "Draft",
+                    "Active",
+                    "Pending",
+                    "Sold",
+                    "Rented"
+                  ],
+                  "defaultValue": "Draft",
+                  "isRequired": true
+                },
+                {
+                  "name": "address",
+                  "type": "text",
+                  "label": "Address",
+                  "isRequired": true,
+                  "model": "Property"
+                },
+                {
+                  "name": "city",
+                  "type": "text",
+                  "label": "City",
+                  "isRequired": true,
+                  "model": "Property"
+                },
+                {
+                  "name": "state",
+                  "type": "text",
+                  "label": "State",
+                  "isRequired": true,
+                  "model": "Property"
+                },
+                {
+                  "name": "zipCode",
+                  "type": "text",
+                  "label": "Zip Code",
+                  "isRequired": true,
+                  "model": "Property"
+                },
+                {
+                  "name": "country",
+                  "type": "text",
+                  "label": "Country",
+                  "isRequired": true,
+                  "model": "Property"
+                },
+                {
+                  "name": "propertyType",
+                  "type": "select",
+                  "label": "Property Type",
+                  "options": [
+                    "House",
+                    "Apartment",
+                    "Condo",
+                    "Land"
+                  ],
+                  "isRequired": true,
+                  "model": "Property"
+                },
+                {
+                  "name": "bedrooms",
+                  "type": "number",
+                  "label": "Bedrooms",
+                  "model": "Property"
+                },
+                {
+                  "name": "bathrooms",
+                  "type": "number",
+                  "label": "Bathrooms",
+                  "model": "Property"
+                },
+                {
+                  "name": "squareFootage",
+                  "type": "number",
+                  "label": "Square Footage",
+                  "model": "Property"
+                },
+                {
+                  "name": "yearBuilt",
+                  "type": "number",
+                  "label": "Year Built",
+                  "model": "Property"
+                }
+              ],
+              "submitAction": "createListing",
+              "apiEndpoint": "/api/listings",
+              "method": "POST"
+            }
+          },
+          {
+            "id": "listing_image_upload_form",
+            "type": "form",
+            "props": {
+              "model": "ListingImage",
+              "fields": [
+                {
+                  "name": "imageFile",
+                  "type": "file",
+                  "label": "Upload Image",
+                  "isRequired": true
+                },
+                {
+                  "name": "altText",
+                  "type": "text",
+                  "label": "Alt Text"
+                },
+                {
+                  "name": "isPrimary",
+                  "type": "boolean",
+                  "label": "Set as Primary Image"
+                }
+              ],
+              "submitAction": "uploadListingImage",
+              "apiEndpoint": "/api/listings/{listingId}/images",
+              "method": "POST",
+              "dependsOn": "create_listing_form"
+            }
+          }
+        ]
+      },
+      "/agent/listings/:id/edit": {
+        "id": "agent_edit_listing_page",
+        "title": "Edit Listing",
+        "route": "/agent/listings/:id/edit",
+        "components": [
+          {
+            "id": "edit_listing_form",
+            "type": "form",
+            "props": {
+              "model": "Listing",
+              "fields": [
+                {
+                  "name": "title",
+                  "type": "text",
+                  "label": "Listing Title",
+                  "isRequired": true
+                },
+                {
+                  "name": "description",
+                  "type": "textarea",
+                  "label": "Description",
+                  "isRequired": true
+                },
+                {
+                  "name": "price",
+                  "type": "number",
+                  "label": "Price",
+                  "isRequired": true
+                },
+                {
+                  "name": "currency",
+                  "type": "text",
+                  "label": "Currency",
+                  "isRequired": true
+                },
+                {
+                  "name": "listingType",
+                  "type": "select",
+                  "label": "Listing Type",
+                  "options": [
+                    "Sale",
+                    "Rent"
+                  ],
+                  "isRequired": true
+                },
+                {
+                  "name": "status",
+                  "type": "select",
+                  "label": "Status",
+                  "options": [
+                    "Draft",
+                    "Active",
+                    "Pending",
+                    "Sold",
+                    "Rented"
+                  ],
+                  "isRequired": true
+                },
+                {
+                  "name": "address",
+                  "type": "text",
+                  "label": "Address",
+                  "isRequired": true,
+                  "model": "Property"
+                },
+                {
+                  "name": "city",
+                  "type": "text",
+                  "label": "City",
+                  "isRequired": true,
+                  "model": "Property"
+                },
+                {
+                  "name": "state",
+                  "type": "text",
+                  "label": "State",
+                  "isRequired": true,
+                  "model": "Property"
+                },
+                {
+                  "name": "zipCode",
+                  "type": "text",
+                  "label": "Zip Code",
+                  "isRequired": true,
+                  "model": "Property"
+                },
+                {
+                  "name": "country",
+                  "type": "text",
+                  "label": "Country",
+                  "isRequired": true,
+                  "model": "Property"
+                },
+                {
+                  "name": "propertyType",
+                  "type": "select",
+                  "label": "Property Type",
+                  "options": [
+                    "House",
+                    "Apartment",
+                    "Condo",
+                    "Land"
+                  ],
+                  "isRequired": true,
+                  "model": "Property"
+                },
+                {
+                  "name": "bedrooms",
+                  "type": "number",
+                  "label": "Bedrooms",
+                  "model": "Property"
+                },
+                {
+                  "name": "bathrooms",
+                  "type": "number",
+                  "label": "Bathrooms",
+                  "model": "Property"
+                },
+                {
+                  "name": "squareFootage",
+                  "type": "number",
+                  "label": "Square Footage",
+                  "model": "Property"
+                },
+                {
+                  "name": "yearBuilt",
+                  "type": "number",
+                  "label": "Year Built",
+                  "model": "Property"
+                }
+              ],
+              "submitAction": "updateListing",
+              "apiEndpoint": "/api/listings/{id}",
+              "method": "PUT",
+              "fetchDataPath": "/api/listings/{id}"
+            }
+          },
+          {
+            "id": "manage_listing_images_section",
+            "type": "card",
+            "props": {
+              "title": "Manage Images",
+              "components": [
+                {
+                  "id": "current_listing_images",
+                  "type": "card",
+                  "props": {
+                    "model": "ListingImage",
+                    "displayType": "gallery",
+                    "fetchPath": "/api/listings/{id}/images",
+                    "actions": [
+                      {
+                        "label": "Set Primary",
+                        "action": "updateImage",
+                        "apiEndpoint": "/api/listings/{listingId}/images/{imageId}",
+                        "method": "PUT",
+                        "payload": {
+                          "isPrimary": true
+                        }
+                      },
+                      {
+                        "label": "Delete",
+                        "action": "deleteImage",
+                        "apiEndpoint": "/api/listings/{listingId}/images/{imageId}",
+                        "method": "DELETE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "add_new_listing_image_form",
+                  "type": "form",
+                  "props": {
+                    "model": "ListingImage",
+                    "fields": [
+                      {
+                        "name": "imageFile",
+                        "type": "file",
+                        "label": "Upload New Image",
+                        "isRequired": true
+                      },
+                      {
+                        "name": "altText",
+                        "type": "text",
+                        "label": "Alt Text"
+                      },
+                      {
+                        "name": "isPrimary",
+                        "type": "boolean",
+                        "label": "Set as Primary Image"
+                      }
+                    ],
+                    "submitAction": "uploadListingImage",
+                    "apiEndpoint": "/api/listings/{id}/images",
+                    "method": "POST"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "/admin/dashboard": {
+        "id": "admin_dashboard_page",
+        "title": "Admin Dashboard",
+        "route": "/admin/dashboard",
+        "components": [
+          {
+            "id": "platform_analytics_summary",
+            "type": "text",
+            "props": {
+              "content": "Total Users: {{totalUsers}}, Total Listings: {{totalListings}}, Active Agents: {{activeAgents}}",
+              "fetchPath": "/api/admin/analytics/platform"
+            }
+          },
+          {
+            "id": "user_roles_chart",
+            "type": "chart",
+            "props": {
+              "dataModel": "User",
+              "chartType": "pie",
+              "title": "Users by Role",
+              "dataEndpoint": "/api/admin/analytics/users?type=roles"
+            }
+          },
+          {
+            "id": "listing_growth_chart",
+            "type": "chart",
+            "props": {
+              "dataModel": "Listing",
+              "chartType": "line",
+              "title": "Listing Growth Over Time",
+              "dataEndpoint": "/api/admin/analytics/listings?type=growth"
+            }
+          }
+        ]
+      },
+      "/admin/users": {
+        "id": "admin_manage_users_page",
+        "title": "Manage Users",
+        "route": "/admin/users",
+        "components": [
+          {
+            "id": "admin_users_table",
+            "type": "table",
+            "props": {
+              "model": "User",
+              "columns": [
+                {
+                  "name": "id",
+                  "label": "ID"
+                },
+                {
+                  "name": "username",
+                  "label": "Username"
+                },
+                {
+                  "name": "email",
+                  "label": "Email"
+                },
+                {
+                  "name": "role",
+                  "label": "Role"
+                },
+                {
+                  "name": "createdAt",
+                  "label": "Registered On"
+                },
+                {
+                  "name": "actions",
+                  "label": "Actions",
+                  "buttons": [
+                    {
+                      "label": "Edit",
+                      "action": "editUser",
+                      "route": "/admin/users/{id}/edit"
+                    },
+                    {
+                      "label": "Delete",
+                      "action": "deleteUser",
+                      "apiEndpoint": "/api/users/{id}",
+                      "method": "DELETE"
+                    }
+                  ]
+                }
+              ],
+              "fetchPath": "/api/users"
+            }
+          }
+        ]
+      },
+      "/admin/listings": {
+        "id": "admin_manage_listings_page",
+        "title": "Manage All Listings",
+        "route": "/admin/listings",
+        "components": [
+          {
+            "id": "admin_listings_table",
+            "type": "table",
+            "props": {
+              "model": "Listing",
+              "columns": [
+                {
+                  "name": "id",
+                  "label": "ID"
+                },
+                {
+                  "name": "title",
+                  "label": "Title"
+                },
+                {
+                  "name": "agent.username",
+                  "label": "Agent"
+                },
+                {
+                  "name": "status",
+                  "label": "Status"
+                },
+                {
+                  "name": "price",
+                  "label": "Price"
+                },
+                {
+                  "name": "createdAt",
+                  "label": "Created On"
+                },
+                {
+                  "name": "actions",
+                  "label": "Actions",
+                  "buttons": [
+                    {
+                      "label": "View",
+                      "route": "/listings/{id}"
+                    },
+                    {
+                      "label": "Edit",
+                      "route": "/agent/listings/{id}/edit"
+                    },
+                    {
+                      "label": "Change Status",
+                      "action": "changeListingStatus",
+                      "apiEndpoint": "/api/listings/{id}/status",
+                      "method": "PATCH"
+                    },
+                    {
+                      "label": "Delete",
+                      "action": "deleteListing",
+                      "apiEndpoint": "/api/listings/{id}",
+                      "method": "DELETE"
+                    }
+                  ]
+                }
+              ],
+              "fetchPath": "/api/listings"
+            }
+          }
+        ]
+      },
+      "users": {
+        "id": "page-user-list",
+        "title": "User Dashboard",
+        "route": "/users",
+        "components": [
+          {
+            "id": "comp-user-table",
+            "type": "table",
+            "props": {
+              "model": "User",
+              "columns": [
+                "id",
+                "username",
+                "email",
+                "passwordHash",
+                "role",
+                "createdAt",
+                "updatedAt"
+              ],
+              "actions": [
+                "edit",
+                "delete"
+              ]
+            }
+          }
+        ]
+      },
+      "user-new": {
+        "id": "page-user-new",
+        "title": "Create User",
+        "route": "/users/new",
+        "components": [
+          {
+            "id": "comp-user-create-form",
+            "type": "form",
+            "props": {
+              "model": "User",
+              "mode": "create",
+              "fields": [
+                {
+                  "name": "id",
+                  "type": "int",
+                  "isRequired": true,
+                  "isUnique": true
+                },
+                {
+                  "name": "username",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": true
+                },
+                {
+                  "name": "email",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": true
+                },
+                {
+                  "name": "passwordHash",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "role",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "createdAt",
+                  "type": "date",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "updatedAt",
+                  "type": "date",
+                  "isRequired": true,
+                  "isUnique": false
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "user-edit": {
+        "id": "page-user-edit",
+        "title": "Edit User",
+        "route": "/users/:id/edit",
+        "components": [
+          {
+            "id": "comp-user-edit-form",
+            "type": "form",
+            "props": {
+              "model": "User",
+              "mode": "edit",
+              "fields": [
+                {
+                  "name": "id",
+                  "type": "int",
+                  "isRequired": true,
+                  "isUnique": true
+                },
+                {
+                  "name": "username",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": true
+                },
+                {
+                  "name": "email",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": true
+                },
+                {
+                  "name": "passwordHash",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "role",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "createdAt",
+                  "type": "date",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "updatedAt",
+                  "type": "date",
+                  "isRequired": true,
+                  "isUnique": false
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "propertys": {
+        "id": "page-property-list",
+        "title": "Property Dashboard",
+        "route": "/propertys",
+        "components": [
+          {
+            "id": "comp-property-table",
+            "type": "table",
+            "props": {
+              "model": "Property",
+              "columns": [
+                "id",
+                "address",
+                "city",
+                "state",
+                "zipCode",
+                "country",
+                "latitude",
+                "longitude",
+                "propertyType",
+                "bedrooms",
+                "bathrooms",
+                "squareFootage",
+                "lotSize",
+                "yearBuilt",
+                "createdAt",
+                "updatedAt"
+              ],
+              "actions": [
+                "edit",
+                "delete"
+              ]
+            }
+          }
+        ]
+      },
+      "property-new": {
+        "id": "page-property-new",
+        "title": "Create Property",
+        "route": "/propertys/new",
+        "components": [
+          {
+            "id": "comp-property-create-form",
+            "type": "form",
+            "props": {
+              "model": "Property",
+              "mode": "create",
+              "fields": [
+                {
+                  "name": "id",
+                  "type": "int",
+                  "isRequired": true,
+                  "isUnique": true
+                },
+                {
+                  "name": "address",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "city",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "state",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "zipCode",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "country",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "latitude",
+                  "type": "float",
+                  "isRequired": false,
+                  "isUnique": false
+                },
+                {
+                  "name": "longitude",
+                  "type": "float",
+                  "isRequired": false,
+                  "isUnique": false
+                },
+                {
+                  "name": "propertyType",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "bedrooms",
+                  "type": "int",
+                  "isRequired": false,
+                  "isUnique": false
+                },
+                {
+                  "name": "bathrooms",
+                  "type": "float",
+                  "isRequired": false,
+                  "isUnique": false
+                },
+                {
+                  "name": "squareFootage",
+                  "type": "int",
+                  "isRequired": false,
+                  "isUnique": false
+                },
+                {
+                  "name": "lotSize",
+                  "type": "float",
+                  "isRequired": false,
+                  "isUnique": false
+                },
+                {
+                  "name": "yearBuilt",
+                  "type": "int",
+                  "isRequired": false,
+                  "isUnique": false
+                },
+                {
+                  "name": "createdAt",
+                  "type": "date",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "updatedAt",
+                  "type": "date",
+                  "isRequired": true,
+                  "isUnique": false
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "property-edit": {
+        "id": "page-property-edit",
+        "title": "Edit Property",
+        "route": "/propertys/:id/edit",
+        "components": [
+          {
+            "id": "comp-property-edit-form",
+            "type": "form",
+            "props": {
+              "model": "Property",
+              "mode": "edit",
+              "fields": [
+                {
+                  "name": "id",
+                  "type": "int",
+                  "isRequired": true,
+                  "isUnique": true
+                },
+                {
+                  "name": "address",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "city",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "state",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "zipCode",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "country",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "latitude",
+                  "type": "float",
+                  "isRequired": false,
+                  "isUnique": false
+                },
+                {
+                  "name": "longitude",
+                  "type": "float",
+                  "isRequired": false,
+                  "isUnique": false
+                },
+                {
+                  "name": "propertyType",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "bedrooms",
+                  "type": "int",
+                  "isRequired": false,
+                  "isUnique": false
+                },
+                {
+                  "name": "bathrooms",
+                  "type": "float",
+                  "isRequired": false,
+                  "isUnique": false
+                },
+                {
+                  "name": "squareFootage",
+                  "type": "int",
+                  "isRequired": false,
+                  "isUnique": false
+                },
+                {
+                  "name": "lotSize",
+                  "type": "float",
+                  "isRequired": false,
+                  "isUnique": false
+                },
+                {
+                  "name": "yearBuilt",
+                  "type": "int",
+                  "isRequired": false,
+                  "isUnique": false
+                },
+                {
+                  "name": "createdAt",
+                  "type": "date",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "updatedAt",
+                  "type": "date",
+                  "isRequired": true,
+                  "isUnique": false
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "listings": {
+        "id": "page-listing-list",
+        "title": "Listing Dashboard",
+        "route": "/listings",
+        "components": [
+          {
+            "id": "comp-listing-table",
+            "type": "table",
+            "props": {
+              "model": "Listing",
+              "columns": [
+                "id",
+                "propertyId",
+                "agentId",
+                "title",
+                "description",
+                "price",
+                "currency",
+                "listingType",
+                "status",
+                "createdAt",
+                "updatedAt",
+                "publishedAt"
+              ],
+              "actions": [
+                "edit",
+                "delete"
+              ]
+            }
+          }
+        ]
+      },
+      "listing-new": {
+        "id": "page-listing-new",
+        "title": "Create Listing",
+        "route": "/listings/new",
+        "components": [
+          {
+            "id": "comp-listing-create-form",
+            "type": "form",
+            "props": {
+              "model": "Listing",
+              "mode": "create",
+              "fields": [
+                {
+                  "name": "id",
+                  "type": "int",
+                  "isRequired": true,
+                  "isUnique": true
+                },
+                {
+                  "name": "propertyId",
+                  "type": "relation",
+                  "isRequired": true,
+                  "isUnique": false,
+                  "relationTarget": "Property"
+                },
+                {
+                  "name": "agentId",
+                  "type": "relation",
+                  "isRequired": true,
+                  "isUnique": false,
+                  "relationTarget": "User"
+                },
+                {
+                  "name": "title",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "description",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "price",
+                  "type": "float",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "listingType",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "status",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "createdAt",
+                  "type": "date",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "updatedAt",
+                  "type": "date",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "publishedAt",
+                  "type": "date",
+                  "isRequired": false,
+                  "isUnique": false
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "listing-edit": {
+        "id": "page-listing-edit",
+        "title": "Edit Listing",
+        "route": "/listings/:id/edit",
+        "components": [
+          {
+            "id": "comp-listing-edit-form",
+            "type": "form",
+            "props": {
+              "model": "Listing",
+              "mode": "edit",
+              "fields": [
+                {
+                  "name": "id",
+                  "type": "int",
+                  "isRequired": true,
+                  "isUnique": true
+                },
+                {
+                  "name": "propertyId",
+                  "type": "relation",
+                  "isRequired": true,
+                  "isUnique": false,
+                  "relationTarget": "Property"
+                },
+                {
+                  "name": "agentId",
+                  "type": "relation",
+                  "isRequired": true,
+                  "isUnique": false,
+                  "relationTarget": "User"
+                },
+                {
+                  "name": "title",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "description",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "price",
+                  "type": "float",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "listingType",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "status",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "createdAt",
+                  "type": "date",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "updatedAt",
+                  "type": "date",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "publishedAt",
+                  "type": "date",
+                  "isRequired": false,
+                  "isUnique": false
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "favorite-new": {
+        "id": "page-favorite-new",
+        "title": "Create Favorite",
+        "route": "/favorites/new",
+        "components": [
+          {
+            "id": "comp-favorite-create-form",
+            "type": "form",
+            "props": {
+              "model": "Favorite",
+              "mode": "create",
+              "fields": [
+                {
+                  "name": "id",
+                  "type": "int",
+                  "isRequired": true,
+                  "isUnique": true
+                },
+                {
+                  "name": "userId",
+                  "type": "relation",
+                  "isRequired": true,
+                  "isUnique": false,
+                  "relationTarget": "User"
+                },
+                {
+                  "name": "listingId",
+                  "type": "relation",
+                  "isRequired": true,
+                  "isUnique": false,
+                  "relationTarget": "Listing"
+                },
+                {
+                  "name": "createdAt",
+                  "type": "date",
+                  "isRequired": true,
+                  "isUnique": false
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "favorite-edit": {
+        "id": "page-favorite-edit",
+        "title": "Edit Favorite",
+        "route": "/favorites/:id/edit",
+        "components": [
+          {
+            "id": "comp-favorite-edit-form",
+            "type": "form",
+            "props": {
+              "model": "Favorite",
+              "mode": "edit",
+              "fields": [
+                {
+                  "name": "id",
+                  "type": "int",
+                  "isRequired": true,
+                  "isUnique": true
+                },
+                {
+                  "name": "userId",
+                  "type": "relation",
+                  "isRequired": true,
+                  "isUnique": false,
+                  "relationTarget": "User"
+                },
+                {
+                  "name": "listingId",
+                  "type": "relation",
+                  "isRequired": true,
+                  "isUnique": false,
+                  "relationTarget": "Listing"
+                },
+                {
+                  "name": "createdAt",
+                  "type": "date",
+                  "isRequired": true,
+                  "isUnique": false
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "listingimages": {
+        "id": "page-listingimage-list",
+        "title": "ListingImage Dashboard",
+        "route": "/listingimages",
+        "components": [
+          {
+            "id": "comp-listingimage-table",
+            "type": "table",
+            "props": {
+              "model": "ListingImage",
+              "columns": [
+                "id",
+                "listingId",
+                "url",
+                "altText",
+                "isPrimary",
+                "order"
+              ],
+              "actions": [
+                "edit",
+                "delete"
+              ]
+            }
+          }
+        ]
+      },
+      "listingimage-new": {
+        "id": "page-listingimage-new",
+        "title": "Create ListingImage",
+        "route": "/listingimages/new",
+        "components": [
+          {
+            "id": "comp-listingimage-create-form",
+            "type": "form",
+            "props": {
+              "model": "ListingImage",
+              "mode": "create",
+              "fields": [
+                {
+                  "name": "id",
+                  "type": "int",
+                  "isRequired": true,
+                  "isUnique": true
+                },
+                {
+                  "name": "listingId",
+                  "type": "relation",
+                  "isRequired": true,
+                  "isUnique": false,
+                  "relationTarget": "Listing"
+                },
+                {
+                  "name": "url",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "altText",
+                  "type": "string",
+                  "isRequired": false,
+                  "isUnique": false
+                },
+                {
+                  "name": "isPrimary",
+                  "type": "boolean",
+                  "isRequired": false,
+                  "isUnique": false
+                },
+                {
+                  "name": "order",
+                  "type": "int",
+                  "isRequired": false,
+                  "isUnique": false
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "listingimage-edit": {
+        "id": "page-listingimage-edit",
+        "title": "Edit ListingImage",
+        "route": "/listingimages/:id/edit",
+        "components": [
+          {
+            "id": "comp-listingimage-edit-form",
+            "type": "form",
+            "props": {
+              "model": "ListingImage",
+              "mode": "edit",
+              "fields": [
+                {
+                  "name": "id",
+                  "type": "int",
+                  "isRequired": true,
+                  "isUnique": true
+                },
+                {
+                  "name": "listingId",
+                  "type": "relation",
+                  "isRequired": true,
+                  "isUnique": false,
+                  "relationTarget": "Listing"
+                },
+                {
+                  "name": "url",
+                  "type": "string",
+                  "isRequired": true,
+                  "isUnique": false
+                },
+                {
+                  "name": "altText",
+                  "type": "string",
+                  "isRequired": false,
+                  "isUnique": false
+                },
+                {
+                  "name": "isPrimary",
+                  "type": "boolean",
+                  "isRequired": false,
+                  "isUnique": false
+                },
+                {
+                  "name": "order",
+                  "type": "int",
+                  "isRequired": false,
+                  "isUnique": false
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "navigation": [
+      {
+        "label": "Home",
+        "route": "/"
+      },
+      {
+        "label": "Login",
+        "route": "/login"
+      },
+      {
+        "label": "Register",
+        "route": "/register"
+      },
+      {
+        "label": "Dashboard",
+        "route": "/dashboard"
+      },
+      {
+        "label": "My Favorites",
+        "route": "/favorites"
+      },
+      {
+        "label": "Agent Dashboard",
+        "route": "/agent/dashboard"
+      },
+      {
+        "label": "My Listings",
+        "route": "/agent/listings"
+      },
+      {
+        "label": "Admin Dashboard",
+        "route": "/admin/dashboard"
+      },
+      {
+        "label": "Manage Users",
+        "route": "/admin/users"
+      },
+      {
+        "label": "Manage Listings",
+        "route": "/admin/listings"
+      },
+      {
+        "label": "Logout",
+        "route": "/logout"
+      }
+    ]
+  },
+  "backend": {
+    "models": [
+      {
+        "name": "User",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "isRequired": true,
+            "isUnique": true
+          },
+          {
+            "name": "username",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": true
+          },
+          {
+            "name": "email",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": true
+          },
+          {
+            "name": "passwordHash",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "role",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "createdAt",
+            "type": "date",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "updatedAt",
+            "type": "date",
+            "isRequired": true,
+            "isUnique": false
+          }
+        ]
+      },
+      {
+        "name": "Property",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "isRequired": true,
+            "isUnique": true
+          },
+          {
+            "name": "address",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "city",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "state",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "zipCode",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "country",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "latitude",
+            "type": "float",
+            "isRequired": false,
+            "isUnique": false
+          },
+          {
+            "name": "longitude",
+            "type": "float",
+            "isRequired": false,
+            "isUnique": false
+          },
+          {
+            "name": "propertyType",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "bedrooms",
+            "type": "int",
+            "isRequired": false,
+            "isUnique": false
+          },
+          {
+            "name": "bathrooms",
+            "type": "float",
+            "isRequired": false,
+            "isUnique": false
+          },
+          {
+            "name": "squareFootage",
+            "type": "int",
+            "isRequired": false,
+            "isUnique": false
+          },
+          {
+            "name": "lotSize",
+            "type": "float",
+            "isRequired": false,
+            "isUnique": false
+          },
+          {
+            "name": "yearBuilt",
+            "type": "int",
+            "isRequired": false,
+            "isUnique": false
+          },
+          {
+            "name": "createdAt",
+            "type": "date",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "updatedAt",
+            "type": "date",
+            "isRequired": true,
+            "isUnique": false
+          }
+        ]
+      },
+      {
+        "name": "Listing",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "isRequired": true,
+            "isUnique": true
+          },
+          {
+            "name": "propertyId",
+            "type": "relation",
+            "isRequired": true,
+            "isUnique": false,
+            "relationTarget": "Property"
+          },
+          {
+            "name": "agentId",
+            "type": "relation",
+            "isRequired": true,
+            "isUnique": false,
+            "relationTarget": "User"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "price",
+            "type": "float",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "currency",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "listingType",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "createdAt",
+            "type": "date",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "updatedAt",
+            "type": "date",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "publishedAt",
+            "type": "date",
+            "isRequired": false,
+            "isUnique": false
+          }
+        ]
+      },
+      {
+        "name": "Favorite",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "isRequired": true,
+            "isUnique": true
+          },
+          {
+            "name": "userId",
+            "type": "relation",
+            "isRequired": true,
+            "isUnique": false,
+            "relationTarget": "User"
+          },
+          {
+            "name": "listingId",
+            "type": "relation",
+            "isRequired": true,
+            "isUnique": false,
+            "relationTarget": "Listing"
+          },
+          {
+            "name": "createdAt",
+            "type": "date",
+            "isRequired": true,
+            "isUnique": false
+          }
+        ]
+      },
+      {
+        "name": "ListingImage",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "isRequired": true,
+            "isUnique": true
+          },
+          {
+            "name": "listingId",
+            "type": "relation",
+            "isRequired": true,
+            "isUnique": false,
+            "relationTarget": "Listing"
+          },
+          {
+            "name": "url",
+            "type": "string",
+            "isRequired": true,
+            "isUnique": false
+          },
+          {
+            "name": "altText",
+            "type": "string",
+            "isRequired": false,
+            "isUnique": false
+          },
+          {
+            "name": "isPrimary",
+            "type": "boolean",
+            "isRequired": false,
+            "isUnique": false
+          },
+          {
+            "name": "order",
+            "type": "int",
+            "isRequired": false,
+            "isUnique": false
+          }
+        ]
+      }
+    ],
+    "api": [
+      {
+        "path": "/api/auth/register",
+        "method": "POST",
+        "rolesAllowed": [
+          "Guest"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/auth/login",
+        "method": "POST",
+        "rolesAllowed": [
+          "Guest"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/users/me",
+        "method": "GET",
+        "rolesAllowed": [
+          "Agent",
+          "Regular User",
+          "Admin"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/users/me",
+        "method": "PUT",
+        "rolesAllowed": [
+          "Agent",
+          "Regular User",
+          "Admin"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/users",
+        "method": "GET",
+        "rolesAllowed": [
+          "Admin"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/users/{id}",
+        "method": "GET",
+        "rolesAllowed": [
+          "Admin"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/users/{id}",
+        "method": "PUT",
+        "rolesAllowed": [
+          "Admin"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/users/{id}",
+        "method": "DELETE",
+        "rolesAllowed": [
+          "Admin"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/properties",
+        "method": "GET",
+        "rolesAllowed": [
+          "Agent",
+          "Regular User",
+          "Admin",
+          "Guest"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/properties/{id}",
+        "method": "GET",
+        "rolesAllowed": [
+          "Agent",
+          "Regular User",
+          "Admin",
+          "Guest"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/properties",
+        "method": "POST",
+        "rolesAllowed": [
+          "Agent",
+          "Admin"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/properties/{id}",
+        "method": "PUT",
+        "rolesAllowed": [
+          "Agent",
+          "Admin"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/properties/{id}",
+        "method": "DELETE",
+        "rolesAllowed": [
+          "Agent",
+          "Admin"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/listings",
+        "method": "GET",
+        "rolesAllowed": [
+          "Agent",
+          "Regular User",
+          "Admin",
+          "Guest"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/listings/{id}",
+        "method": "GET",
+        "rolesAllowed": [
+          "Agent",
+          "Regular User",
+          "Admin",
+          "Guest"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/listings",
+        "method": "POST",
+        "rolesAllowed": [
+          "Agent"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/listings/{id}",
+        "method": "PUT",
+        "rolesAllowed": [
+          "Agent",
+          "Admin"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/listings/{id}",
+        "method": "DELETE",
+        "rolesAllowed": [
+          "Agent",
+          "Admin"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/listings/{id}/status",
+        "method": "PATCH",
+        "rolesAllowed": [
+          "Agent",
+          "Admin"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/listings/{listingId}/images",
+        "method": "GET",
+        "rolesAllowed": [
+          "Agent",
+          "Regular User",
+          "Admin",
+          "Guest"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/listings/{listingId}/images",
+        "method": "POST",
+        "rolesAllowed": [
+          "Agent",
+          "Admin"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/listings/{listingId}/images/{imageId}",
+        "method": "PUT",
+        "rolesAllowed": [
+          "Agent",
+          "Admin"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/listings/{listingId}/images/{imageId}",
+        "method": "DELETE",
+        "rolesAllowed": [
+          "Agent",
+          "Admin"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/favorites",
+        "method": "GET",
+        "rolesAllowed": [
+          "Regular User"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/favorites",
+        "method": "POST",
+        "rolesAllowed": [
+          "Regular User"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/favorites/{listingId}",
+        "method": "DELETE",
+        "rolesAllowed": [
+          "Regular User"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/agent/dashboard/listings",
+        "method": "GET",
+        "rolesAllowed": [
+          "Agent"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/agent/dashboard/analytics",
+        "method": "GET",
+        "rolesAllowed": [
+          "Agent"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/admin/analytics/platform",
+        "method": "GET",
+        "rolesAllowed": [
+          "Admin"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/admin/analytics/listings",
+        "method": "GET",
+        "rolesAllowed": [
+          "Admin"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      },
+      {
+        "path": "/api/admin/analytics/users",
+        "method": "GET",
+        "rolesAllowed": [
+          "Admin"
+        ],
+        "requestSchema": {},
+        "responseSchema": {}
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "wf_new_listing_creation",
+      "name": "New Listing Created by Agent",
+      "trigger": {
+        "type": "create",
+        "model": "Listing"
+      },
+      "actions": [
+        {
+          "id": "email_agent_listing_confirmation",
+          "type": "email",
+          "config": {
+            "to": "{{agent.email}}",
+            "subject": "Your Listing Has Been Submitted!",
+            "body": "Dear {{agent.username}},\n\nYour listing '{{listing.title}}' has been successfully submitted and is awaiting review. You can view it in your dashboard.\n\nThank you,\nReal Estate Listing Platform"
+          }
+        },
+        {
+          "id": "notification_admin_new_listing",
+          "type": "notification",
+          "config": {
+            "recipientRole": "Admin",
+            "message": "New listing '{{listing.title}}' submitted by agent {{agent.username}} (ID: {{agent.id}}) for review."
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf_listing_status_update",
+      "name": "Listing Status Updated",
+      "trigger": {
+        "type": "update",
+        "model": "Listing"
+      },
+      "actions": [
+        {
+          "id": "notification_favoriting_users",
+          "type": "notification",
+          "config": {
+            "recipientType": "users_who_favorited_listing",
+            "listingId": "{{listing.id}}",
+            "message": "A listing you favorited, '{{listing.title}}', has updated its status to '{{listing.status}}'."
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf_user_registration",
+      "name": "New User Registered",
+      "trigger": {
+        "type": "create",
+        "model": "User"
+      },
+      "actions": [
+        {
+          "id": "email_welcome_new_user",
+          "type": "email",
+          "config": {
+            "to": "{{user.email}}",
+            "subject": "Welcome to Real Estate Listing Platform!",
+            "body": "Dear {{user.username}},\n\nWelcome to the Real Estate Listing Platform! We're excited to have you. Explore properties, manage your listings, or find your dream home.\n\nBest regards,\nReal Estate Listing Platform Team"
+          }
+        },
+        {
+          "id": "notification_admin_new_agent_registration",
+          "type": "notification",
+          "config": {
+            "recipientRole": "Admin",
+            "message": "New agent '{{user.username}}' (ID: {{user.id}}) has registered. Review their profile if necessary.",
+            "condition": "user.role == 'Agent'"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-user-update",
+      "name": "User Updated",
+      "trigger": {
+        "type": "update",
+        "model": "User"
+      },
+      "actions": [
+        {
+          "id": "act-0.4507163534622841",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Log Activity"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-user-delete",
+      "name": "User Deleted",
+      "trigger": {
+        "type": "delete",
+        "model": "User"
+      },
+      "actions": [
+        {
+          "id": "act-0.9713111340428039",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Audit Log"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-property-create",
+      "name": "Property Created",
+      "trigger": {
+        "type": "create",
+        "model": "Property"
+      },
+      "actions": [
+        {
+          "id": "act-0.7981849049981554",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Store Record"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-property-update",
+      "name": "Property Updated",
+      "trigger": {
+        "type": "update",
+        "model": "Property"
+      },
+      "actions": [
+        {
+          "id": "act-0.5264616842399268",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Log Activity"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-property-delete",
+      "name": "Property Deleted",
+      "trigger": {
+        "type": "delete",
+        "model": "Property"
+      },
+      "actions": [
+        {
+          "id": "act-0.785173477406584",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Audit Log"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-listing-delete",
+      "name": "Listing Deleted",
+      "trigger": {
+        "type": "delete",
+        "model": "Listing"
+      },
+      "actions": [
+        {
+          "id": "act-0.6248012558604477",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Audit Log"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-favorite-create",
+      "name": "Favorite Created",
+      "trigger": {
+        "type": "create",
+        "model": "Favorite"
+      },
+      "actions": [
+        {
+          "id": "act-0.8215933463652827",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Store Record"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-favorite-update",
+      "name": "Favorite Updated",
+      "trigger": {
+        "type": "update",
+        "model": "Favorite"
+      },
+      "actions": [
+        {
+          "id": "act-0.6867990356170248",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Log Activity"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-favorite-delete",
+      "name": "Favorite Deleted",
+      "trigger": {
+        "type": "delete",
+        "model": "Favorite"
+      },
+      "actions": [
+        {
+          "id": "act-0.9694620993385227",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Audit Log"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-listingimage-create",
+      "name": "ListingImage Created",
+      "trigger": {
+        "type": "create",
+        "model": "ListingImage"
+      },
+      "actions": [
+        {
+          "id": "act-0.7976848612481449",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Store Record"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-listingimage-update",
+      "name": "ListingImage Updated",
+      "trigger": {
+        "type": "update",
+        "model": "ListingImage"
+      },
+      "actions": [
+        {
+          "id": "act-0.8070521329088219",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Log Activity"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wf-listingimage-delete",
+      "name": "ListingImage Deleted",
+      "trigger": {
+        "type": "delete",
+        "model": "ListingImage"
+      },
+      "actions": [
+        {
+          "id": "act-0.5687386483027588",
+          "type": "webhook",
+          "config": {
+            "url": "/api/internal/log",
+            "message": "Audit Log"
+          }
+        }
+      ]
+    }
+  ],
+  "generated": {
+    "prisma": "// Auto-generated Prisma Schema for Real Estate Listing Platform\n\ngenerator client {\n  provider = \"prisma-client-js\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel User {\n  id String @id @default(uuid())\n  id Int @unique\n  username String @unique\n  email String @unique\n  passwordHash String\n  role String\n  createdAt DateTime\n  updatedAt DateTime\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n}\n\nmodel Property {\n  id String @id @default(uuid())\n  id Int @unique\n  address String\n  city String\n  state String\n  zipCode String\n  country String\n  latitude Float?\n  longitude Float?\n  propertyType String\n  bedrooms Int?\n  bathrooms Float?\n  squareFootage Int?\n  lotSize Float?\n  yearBuilt Int?\n  createdAt DateTime\n  updatedAt DateTime\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n}\n\nmodel Listing {\n  id String @id @default(uuid())\n  id Int @unique\n  propertyIdId String\n  propertyId Property @relation(fields: [propertyIdId], references: [id])\n  agentIdId String\n  agentId User @relation(fields: [agentIdId], references: [id])\n  title String\n  description String\n  price Float\n  currency String\n  listingType String\n  status String\n  createdAt DateTime\n  updatedAt DateTime\n  publishedAt DateTime?\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n}\n\nmodel Favorite {\n  id String @id @default(uuid())\n  id Int @unique\n  userIdId String\n  userId User @relation(fields: [userIdId], references: [id])\n  listingIdId String\n  listingId Listing @relation(fields: [listingIdId], references: [id])\n  createdAt DateTime\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n}\n\nmodel ListingImage {\n  id String @id @default(uuid())\n  id Int @unique\n  listingIdId String\n  listingId Listing @relation(fields: [listingIdId], references: [id])\n  url String\n  altText String?\n  isPrimary Boolean?\n  order Int?\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n}",
+    "swagger": "# API Documentation for Real Estate Listing Platform\n\nBase URL: `/api/dynamic/:projectId`\n\n## User Endpoints\n\n### `GET /user`\nReturns all User records.\n\n**Response (200 OK):**\n```json\n[\n  {\n    \"id\": \"uuid-string\",\n    \"username\": \"username_value\",\n    \"email\": \"email_value\",\n    \"passwordHash\": \"passwordHash_value\",\n    \"role\": \"role_value\",\n    \"createdAt\": \"createdAt_value\",\n    \"updatedAt\": \"updatedAt_value\"\n  }\n]\n```\n\n### `POST /user`\nCreates a new User record.\n\n**Request Body:**\n```json\n{\n  \"username\": \"username_value\",\n  \"email\": \"email_value\",\n  \"passwordHash\": \"passwordHash_value\",\n  \"role\": \"role_value\",\n  \"createdAt\": \"createdAt_value\",\n  \"updatedAt\": \"updatedAt_value\"\n}\n```\n\n**Response (201 Created):**\n```json\n{\n  \"id\": \"uuid-string\",\n  \"username\": \"username_value\",\n  \"email\": \"email_value\",\n  \"passwordHash\": \"passwordHash_value\",\n  \"role\": \"role_value\",\n  \"createdAt\": \"createdAt_value\",\n  \"updatedAt\": \"updatedAt_value\"\n}\n```\n\n### `PUT /user/:id`\nUpdates an existing User record.\n\n**Request Body:**\n```json\n{\n  \"username\": \"username_value\",\n  \"email\": \"email_value\",\n  \"passwordHash\": \"passwordHash_value\",\n  \"role\": \"role_value\",\n  \"createdAt\": \"createdAt_value\",\n  \"updatedAt\": \"updatedAt_value\"\n}\n```\n\n**Response (200 OK):**\n```json\n{\n  \"id\": \"uuid-string\",\n  \"username\": \"username_value\",\n  \"email\": \"email_value\",\n  \"passwordHash\": \"passwordHash_value\",\n  \"role\": \"role_value\",\n  \"createdAt\": \"createdAt_value\",\n  \"updatedAt\": \"updatedAt_value\"\n}\n```\n\n### `DELETE /user/:id`\nDeletes a User record.\n\n**Response (200 OK):**\n```json\n{\n  \"success\": true\n}\n```\n\n---\n\n## Property Endpoints\n\n### `GET /property`\nReturns all Property records.\n\n**Response (200 OK):**\n```json\n[\n  {\n    \"id\": \"uuid-string\",\n    \"address\": \"address_value\",\n    \"city\": \"city_value\",\n    \"state\": \"state_value\",\n    \"zipCode\": \"zipCode_value\",\n    \"country\": \"country_value\",\n    \"latitude\": 0,\n    \"longitude\": 0,\n    \"propertyType\": \"propertyType_value\",\n    \"bedrooms\": 0,\n    \"bathrooms\": 0,\n    \"squareFootage\": 0,\n    \"lotSize\": 0,\n    \"yearBuilt\": 0,\n    \"createdAt\": \"createdAt_value\",\n    \"updatedAt\": \"updatedAt_value\"\n  }\n]\n```\n\n### `POST /property`\nCreates a new Property record.\n\n**Request Body:**\n```json\n{\n  \"address\": \"address_value\",\n  \"city\": \"city_value\",\n  \"state\": \"state_value\",\n  \"zipCode\": \"zipCode_value\",\n  \"country\": \"country_value\",\n  \"latitude\": 0,\n  \"longitude\": 0,\n  \"propertyType\": \"propertyType_value\",\n  \"bedrooms\": 0,\n  \"bathrooms\": 0,\n  \"squareFootage\": 0,\n  \"lotSize\": 0,\n  \"yearBuilt\": 0,\n  \"createdAt\": \"createdAt_value\",\n  \"updatedAt\": \"updatedAt_value\"\n}\n```\n\n**Response (201 Created):**\n```json\n{\n  \"id\": \"uuid-string\",\n  \"address\": \"address_value\",\n  \"city\": \"city_value\",\n  \"state\": \"state_value\",\n  \"zipCode\": \"zipCode_value\",\n  \"country\": \"country_value\",\n  \"latitude\": 0,\n  \"longitude\": 0,\n  \"propertyType\": \"propertyType_value\",\n  \"bedrooms\": 0,\n  \"bathrooms\": 0,\n  \"squareFootage\": 0,\n  \"lotSize\": 0,\n  \"yearBuilt\": 0,\n  \"createdAt\": \"createdAt_value\",\n  \"updatedAt\": \"updatedAt_value\"\n}\n```\n\n### `PUT /property/:id`\nUpdates an existing Property record.\n\n**Request Body:**\n```json\n{\n  \"address\": \"address_value\",\n  \"city\": \"city_value\",\n  \"state\": \"state_value\",\n  \"zipCode\": \"zipCode_value\",\n  \"country\": \"country_value\",\n  \"latitude\": 0,\n  \"longitude\": 0,\n  \"propertyType\": \"propertyType_value\",\n  \"bedrooms\": 0,\n  \"bathrooms\": 0,\n  \"squareFootage\": 0,\n  \"lotSize\": 0,\n  \"yearBuilt\": 0,\n  \"createdAt\": \"createdAt_value\",\n  \"updatedAt\": \"updatedAt_value\"\n}\n```\n\n**Response (200 OK):**\n```json\n{\n  \"id\": \"uuid-string\",\n  \"address\": \"address_value\",\n  \"city\": \"city_value\",\n  \"state\": \"state_value\",\n  \"zipCode\": \"zipCode_value\",\n  \"country\": \"country_value\",\n  \"latitude\": 0,\n  \"longitude\": 0,\n  \"propertyType\": \"propertyType_value\",\n  \"bedrooms\": 0,\n  \"bathrooms\": 0,\n  \"squareFootage\": 0,\n  \"lotSize\": 0,\n  \"yearBuilt\": 0,\n  \"createdAt\": \"createdAt_value\",\n  \"updatedAt\": \"updatedAt_value\"\n}\n```\n\n### `DELETE /property/:id`\nDeletes a Property record.\n\n**Response (200 OK):**\n```json\n{\n  \"success\": true\n}\n```\n\n---\n\n## Listing Endpoints\n\n### `GET /listing`\nReturns all Listing records.\n\n**Response (200 OK):**\n```json\n[\n  {\n    \"id\": \"uuid-string\",\n    \"propertyId\": \"propertyId_value\",\n    \"agentId\": \"agentId_value\",\n    \"title\": \"title_value\",\n    \"description\": \"description_value\",\n    \"price\": 0,\n    \"currency\": \"currency_value\",\n    \"listingType\": \"listingType_value\",\n    \"status\": \"status_value\",\n    \"createdAt\": \"createdAt_value\",\n    \"updatedAt\": \"updatedAt_value\",\n    \"publishedAt\": \"publishedAt_value\"\n  }\n]\n```\n\n### `POST /listing`\nCreates a new Listing record.\n\n**Request Body:**\n```json\n{\n  \"propertyId\": \"propertyId_value\",\n  \"agentId\": \"agentId_value\",\n  \"title\": \"title_value\",\n  \"description\": \"description_value\",\n  \"price\": 0,\n  \"currency\": \"currency_value\",\n  \"listingType\": \"listingType_value\",\n  \"status\": \"status_value\",\n  \"createdAt\": \"createdAt_value\",\n  \"updatedAt\": \"updatedAt_value\",\n  \"publishedAt\": \"publishedAt_value\"\n}\n```\n\n**Response (201 Created):**\n```json\n{\n  \"id\": \"uuid-string\",\n  \"propertyId\": \"propertyId_value\",\n  \"agentId\": \"agentId_value\",\n  \"title\": \"title_value\",\n  \"description\": \"description_value\",\n  \"price\": 0,\n  \"currency\": \"currency_value\",\n  \"listingType\": \"listingType_value\",\n  \"status\": \"status_value\",\n  \"createdAt\": \"createdAt_value\",\n  \"updatedAt\": \"updatedAt_value\",\n  \"publishedAt\": \"publishedAt_value\"\n}\n```\n\n### `PUT /listing/:id`\nUpdates an existing Listing record.\n\n**Request Body:**\n```json\n{\n  \"propertyId\": \"propertyId_value\",\n  \"agentId\": \"agentId_value\",\n  \"title\": \"title_value\",\n  \"description\": \"description_value\",\n  \"price\": 0,\n  \"currency\": \"currency_value\",\n  \"listingType\": \"listingType_value\",\n  \"status\": \"status_value\",\n  \"createdAt\": \"createdAt_value\",\n  \"updatedAt\": \"updatedAt_value\",\n  \"publishedAt\": \"publishedAt_value\"\n}\n```\n\n**Response (200 OK):**\n```json\n{\n  \"id\": \"uuid-string\",\n  \"propertyId\": \"propertyId_value\",\n  \"agentId\": \"agentId_value\",\n  \"title\": \"title_value\",\n  \"description\": \"description_value\",\n  \"price\": 0,\n  \"currency\": \"currency_value\",\n  \"listingType\": \"listingType_value\",\n  \"status\": \"status_value\",\n  \"createdAt\": \"createdAt_value\",\n  \"updatedAt\": \"updatedAt_value\",\n  \"publishedAt\": \"publishedAt_value\"\n}\n```\n\n### `DELETE /listing/:id`\nDeletes a Listing record.\n\n**Response (200 OK):**\n```json\n{\n  \"success\": true\n}\n```\n\n---\n\n## Favorite Endpoints\n\n### `GET /favorite`\nReturns all Favorite records.\n\n**Response (200 OK):**\n```json\n[\n  {\n    \"id\": \"uuid-string\",\n    \"userId\": \"userId_value\",\n    \"listingId\": \"listingId_value\",\n    \"createdAt\": \"createdAt_value\"\n  }\n]\n```\n\n### `POST /favorite`\nCreates a new Favorite record.\n\n**Request Body:**\n```json\n{\n  \"userId\": \"userId_value\",\n  \"listingId\": \"listingId_value\",\n  \"createdAt\": \"createdAt_value\"\n}\n```\n\n**Response (201 Created):**\n```json\n{\n  \"id\": \"uuid-string\",\n  \"userId\": \"userId_value\",\n  \"listingId\": \"listingId_value\",\n  \"createdAt\": \"createdAt_value\"\n}\n```\n\n### `PUT /favorite/:id`\nUpdates an existing Favorite record.\n\n**Request Body:**\n```json\n{\n  \"userId\": \"userId_value\",\n  \"listingId\": \"listingId_value\",\n  \"createdAt\": \"createdAt_value\"\n}\n```\n\n**Response (200 OK):**\n```json\n{\n  \"id\": \"uuid-string\",\n  \"userId\": \"userId_value\",\n  \"listingId\": \"listingId_value\",\n  \"createdAt\": \"createdAt_value\"\n}\n```\n\n### `DELETE /favorite/:id`\nDeletes a Favorite record.\n\n**Response (200 OK):**\n```json\n{\n  \"success\": true\n}\n```\n\n---\n\n## ListingImage Endpoints\n\n### `GET /listingimage`\nReturns all ListingImage records.\n\n**Response (200 OK):**\n```json\n[\n  {\n    \"id\": \"uuid-string\",\n    \"listingId\": \"listingId_value\",\n    \"url\": \"url_value\",\n    \"altText\": \"altText_value\",\n    \"isPrimary\": false,\n    \"order\": 0\n  }\n]\n```\n\n### `POST /listingimage`\nCreates a new ListingImage record.\n\n**Request Body:**\n```json\n{\n  \"listingId\": \"listingId_value\",\n  \"url\": \"url_value\",\n  \"altText\": \"altText_value\",\n  \"isPrimary\": false,\n  \"order\": 0\n}\n```\n\n**Response (201 Created):**\n```json\n{\n  \"id\": \"uuid-string\",\n  \"listingId\": \"listingId_value\",\n  \"url\": \"url_value\",\n  \"altText\": \"altText_value\",\n  \"isPrimary\": false,\n  \"order\": 0\n}\n```\n\n### `PUT /listingimage/:id`\nUpdates an existing ListingImage record.\n\n**Request Body:**\n```json\n{\n  \"listingId\": \"listingId_value\",\n  \"url\": \"url_value\",\n  \"altText\": \"altText_value\",\n  \"isPrimary\": false,\n  \"order\": 0\n}\n```\n\n**Response (200 OK):**\n```json\n{\n  \"id\": \"uuid-string\",\n  \"listingId\": \"listingId_value\",\n  \"url\": \"url_value\",\n  \"altText\": \"altText_value\",\n  \"isPrimary\": false,\n  \"order\": 0\n}\n```\n\n### `DELETE /listingimage/:id`\nDeletes a ListingImage record.\n\n**Response (200 OK):**\n```json\n{\n  \"success\": true\n}\n```\n\n---\n\n"
+  }
+}

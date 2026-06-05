@@ -1,0 +1,81 @@
+[
+  {
+    "trigger": "appInitialized",
+    "actions": [
+      "fetchProducts"
+    ]
+  },
+  {
+    "trigger": "productCreationForm.onSubmit",
+    "actions": [
+      "saveProduct"
+    ]
+  },
+  {
+    "trigger": "mainProductList.onEditProduct",
+    "actions": [
+      "loadProductForEditing",
+      "openProductCreationForm"
+    ]
+  },
+  {
+    "trigger": "mainProductList.onDeleteProduct",
+    "actions": [
+      "deleteProduct"
+    ]
+  },
+  {
+    "id": "wf-product-create",
+    "name": "Product Created",
+    "trigger": {
+      "type": "create",
+      "model": "Product"
+    },
+    "actions": [
+      {
+        "id": "act-0.7057681312168164",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Store Record"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wf-product-update",
+    "name": "Product Updated",
+    "trigger": {
+      "type": "update",
+      "model": "Product"
+    },
+    "actions": [
+      {
+        "id": "act-0.7307102459404455",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Log Activity"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wf-product-delete",
+    "name": "Product Deleted",
+    "trigger": {
+      "type": "delete",
+      "model": "Product"
+    },
+    "actions": [
+      {
+        "id": "act-0.6986314940648929",
+        "type": "webhook",
+        "config": {
+          "url": "/api/internal/log",
+          "message": "Audit Log"
+        }
+      }
+    ]
+  }
+]
